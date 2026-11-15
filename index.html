@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>傀異ルーレット Ver. 1.18.5</title>
+    <title>傀異ルーレット Ver. 1.18.6</title>
     <style>
         :root { --accent-color: #ff4757; --bg-dark: #1a1a1a; --panel-bg: #2d2d2d; }
         
@@ -31,14 +31,15 @@
         .header-area { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #444; padding-bottom: 10px; }
         .header-area h1 { font-size: 1.2rem; margin: 0; }
 
-        /* 歯車ボタンに枠を足したデザイン */
+        /* 歯車ボタン（枠付き） */
         .settings-toggle-btn {
-            background: #3a3a3a; border: 1px solid #555; border-radius: 8px;
-            color: #fff; cursor: pointer; font-size: 1.3rem;
-            padding: 4px 8px; line-height: 1;
-            touch-action: manipulation;
+            background: #333; border: 1px solid #555; color: #ccc;
+            width: 36px; height: 36px; border-radius: 8px; cursor: pointer;
+            font-size: 1.1rem; display: flex; align-items: center; justify-content: center;
+            transition: 0.2s;
         }
-        .settings-toggle-btn:active { background: #555; }
+        .settings-toggle-btn:hover { background: #444; color: #fff; border-color: #777; }
+        .settings-toggle-btn:active { transform: scale(0.95); }
 
         /* ルーレット用レイアウト */
         .main-content { display: flex; flex-direction: column; gap: 15px; }
@@ -86,8 +87,22 @@
         .move-btn:disabled { opacity: 0.3; cursor: not-allowed; }
 
         .input-text { background: transparent; border: none; border-bottom: 1px solid #444; color: #fff; padding: 2px 4px; flex-grow: 1; font-size: 0.85rem; min-width: 0; }
-        .elem-btn { background: #333; border: 1px solid #555; color: #888; font-size: 0.6rem; padding: 2px 4px; border-radius: 3px; cursor: pointer; flex: 1; text-align: center; min-width: 0; }
-        .elem-btn.active { background: var(--accent-color); color: white; }
+        
+        /* 属性ボタン共通スタイル（未選択時） */
+        .elem-btn { background: #333; border: 1px solid #555; color: #888; font-size: 0.6rem; padding: 2px 4px; border-radius: 3px; cursor: pointer; flex: 1; text-align: center; min-width: 0; transition: 0.15s; }
+        
+        /* 属性ごとの選択時カラー */
+        .elem-btn.active[data-elem="火"] { background: #e74c3c; color: white; border-color: #c0392b; font-weight: bold; }
+        .elem-btn.active[data-elem="水"] { background: #3498db; color: white; border-color: #2980b9; font-weight: bold; }
+        .elem-btn.active[data-elem="雷"] { background: #f1c40f; color: #1a1a1a; border-color: #f39c12; font-weight: bold; }
+        .elem-btn.active[data-elem="氷"] { background: #00d2d3; color: #1a1a1a; border-color: #01a3a4; font-weight: bold; }
+        .elem-btn.active[data-elem="龍"] { background: #ff4757; color: white; border-color: #e84118; font-weight: bold; }
+        .elem-btn.active[data-elem="毒"] { background: #9b59b6; color: white; border-color: #8e44ad; font-weight: bold; }
+        .elem-btn.active[data-elem="爆破"] { background: #e67e22; color: white; border-color: #d35400; font-weight: bold; }
+        .elem-btn.active[data-elem="麻痺"] { background: #f39c12; color: #1a1a1a; border-color: #d68910; font-weight: bold; }
+        .elem-btn.active[data-elem="睡眠"] { background: #34495e; color: white; border-color: #2c3e50; font-weight: bold; }
+        .elem-btn.active[data-elem="なし"] { background: #ecf0f1; color: #1a1a1a; border-color: #bdc3c7; font-weight: bold; }
+
         .delete-btn { background: none; border: none; color: #e74c3c; cursor: pointer; font-size: 0.85rem; padding: 0 3px; transition: 0.2s; margin-left: auto; }
 
         .plus-one-btn { background: #2ecc71; border: none; color: #fff; font-size: 0.65rem; font-weight: bold; padding: 2px 5px; border-radius: 3px; cursor: pointer; margin-right: 4px; }
@@ -119,8 +134,8 @@
 <div class="container">
     <div class="header-area">
         <div style="width:36px"></div>
-        <h1>傀異ルーレット Ver. 1.18.5</h1>
-        <button class="settings-toggle-btn" onclick="toggleSettings()">⚙️</button>
+        <h1>傀異ルーレット Ver. 1.18.6</h1>
+        <button class="settings-toggle-btn" onclick="toggleSettings()" title="設定">⚙️</button>
     </div>
 
     <!-- 設定パネル -->
@@ -194,7 +209,7 @@
             </div>
             
             <div class="stats-info">
-                合計討伐回数: <span id="total-count" class="stats-highlight">0</span><span id="total-target-area"></span> 回<br>
+                合計討伐回数: <span id="total-count" class="stats-highlight">0</span> 回<br>
                 有効: <span id="active-count" class="stats-highlight">0</span> / <span id="total-monsters">0</span>
             </div>
             
@@ -211,3 +226,679 @@
                 <ul id="history-list" style="overflow-y:auto; list-style:none; padding:0; margin:8px 0 0 0; max-height:350px; text-align:left;"></ul>
             </div>
         </div>
+    </div>
+</div>
+
+<script>
+const elementsList = ["火", "水", "雷", "氷", "龍", "毒", "麻痺", "睡眠", "爆破", "なし"];
+const kanaGroups = [
+    {label:"ア", res:/^[ア-オ]/}, {label:"カ", res:/^[カ-コガ-ゴ]/}, {label:"サ", res:/^[サ-ソザ-ゾ]/}, 
+    {label:"タ", res:/^[タ-トダ-ド]/}, {label:"ナ", res:/^[ナ-ノ]/}, {label:"ハ", res:/^[ハ-ホバ-ボパ-ポ]/}, 
+    {label:"マ", res:/^[マ-モ]/}, {label:"ヤ", res:/^[ヤ-ヨ]/}, {label:"ラ", res:/^[ラ-ロ]/}, {label:"ワ", res:/^[ワ]/}
+];
+const defaultData = [
+    {ex:"1", name:"オサイズチ", elems:["雷"], enabled:true}, {ex:"1", name:"ドスバギィ", elems:["火"], enabled:true}, {ex:"1", name:"クルルヤック", elems:["水"], enabled:true}, {ex:"1", name:"ドスフロギィ", elems:["氷"], enabled:true}, {ex:"1", name:"アオアシラ", elems:["火"], enabled:true}, {ex:"1", name:"ウルクスス", elems:["火"], enabled:true}, {ex:"1", name:"ラングロトラ", elems:["水"], enabled:true}, {ex:"2", name:"アケノシルム", elems:["水"], enabled:true}, {ex:"2", name:"ロアルドロス", elems:["火"], enabled:true}, {ex:"2", name:"ボルボロス", elems:["火"], enabled:true}, {ex:"2", name:"ダイミョウザザミ", elems:["雷"], enabled:true}, {ex:"2", name:"フルフル", elems:["火"], enabled:true}, {ex:"2", name:"ヨツミワドウ", elems:["雷"], enabled:true}, {ex:"2", name:"ビシュテンゴ", elems:["氷"], enabled:true}, {ex:"3", name:"ビシュテンゴ亜種", elems:["水"], enabled:true}, {ex:"3", name:"プケプケ", elems:["雷"], enabled:true}, {ex:"3", name:"ジュラトドス", elems:["爆破"], enabled:true}, {ex:"2", name:"バサルモス", elems:["龍"], enabled:true}, {ex:"3", name:"イソネミクニ", elems:["雷"], enabled:true}, {ex:"4", name:"イソネミクニ亜種", elems:["火"], enabled:true}, {ex:"3", name:"リオレイア", elems:["龍"], enabled:true}, {ex:"7", name:"リオレイア希少種", elems:["雷"], enabled:true}, {ex:"4", name:"ベリオロス", elems:["火"], enabled:true}, {ex:"3", name:"トビカガチ", elems:["水"], enabled:true}, {ex:"4", name:"マガイマガド", elems:["水"], enabled:true}, {ex:"7", name:"マガイマガド(怨嗟)", elems:["水"], enabled:true}, {ex:"3", name:"アンジャナフ", elems:["水"], enabled:true}, {ex:"4", name:"ナルガクルガ", elems:["雷"], enabled:true}, {ex:"5", name:"タマミツネ", elems:["雷"], enabled:true}, {ex:"4", name:"ゴシャハギ", elems:["火"], enabled:true}, {ex:"4", name:"ガランゴルム", elems:["雷"], enabled:true}, {ex:"3", name:"ショウグンギザミ", elems:["雷"], enabled:true}, {ex:"5", name:"リオレウス", elems:["龍"], enabled:true}, {ex:"7", name:"リオレウス希少種", elems:["水"], enabled:true}, {ex:"4", name:"オロミドロ", elems:["火"], enabled:true}, {ex:"5", name:"オロミドロ亜種", elems:["水"], enabled:true}, {ex:"5", name:"ジンオウガ", elems:["氷"], enabled:true}, {ex:"5", name:"ルナガロン", elems:["火"], enabled:true}, {ex:"5", name:"ライゼクス", elems:["爆破"], enabled:true}, {ex:"6", name:"エスピナス", elems:["氷"], enabled:true}, {ex:"7", name:"エスピナス亜種", elems:["水"], enabled:true}, {ex:"6", name:"ゴア・マガラ", elems:["火"], enabled:true}, {ex:"8", name:"ゴア・マガラ(混沌)", elems:["龍"], enabled:true}, {ex:"5", name:"セルレギオス", elems:["雷"], enabled:true}, {ex:"5", name:"ティガレックス", elems:["雷"], enabled:true}, {ex:"5", name:"ディアブロス", elems:["氷"], enabled:true}, {ex:"4", name:"ヤツカダキ", elems:["氷"], enabled:true}, {ex:"6", name:"ヤツカダキ亜種", elems:["水"], enabled:true}, {ex:"8", name:"クシャルダオラ", elems:["雷"], enabled:true}, {ex:"8", name:"オオナズチ", elems:["火"], enabled:true}, {ex:"8", name:"テオ・テスカトル", elems:["水"], enabled:true}, {ex:"9", name:"シャガルマガラ", elems:["龍"], enabled:true}, {ex:"6", name:"ラージャン", elems:["氷"], enabled:true}, {ex:"7", name:"ラージャン(激昂)", elems:["氷"], enabled:true}, {ex:"6", name:"バゼルギウス", elems:["雷"], enabled:true}, {ex:"7", name:"バゼルギウス(紅蓮)", elems:["氷"], enabled:true}, {ex:"9", name:"バルファルク", elems:["爆破"], enabled:true}
+];
+
+// プリセット初期値を3枠に調整
+let rawPresets = JSON.parse(localStorage.getItem('MHR_V17_PRESETS'));
+let initialPresets = [null, null, null];
+if (Array.isArray(rawPresets)) {
+    for (let i = 0; i < 3; i++) {
+        if (rawPresets[i] !== undefined) initialPresets[i] = rawPresets[i];
+    }
+}
+
+let state = {
+    monsters: JSON.parse(localStorage.getItem('MHR_V15_DATA')) || defaultData,
+    stats: JSON.parse(localStorage.getItem('MHR_V15_STATS')) || {},
+    targets: JSON.parse(localStorage.getItem('MHR_V18_TARGETS')) || {},
+    presets: initialPresets,
+    curIdx: null,
+    lastIdx: null, 
+    searchLevel: null,
+    searchKana: null
+};
+
+/* 数値入力欄でカーソルを強制的に一番右（末尾）に移動する処理 */
+function moveCursorToEnd(el) {
+    requestAnimationFrame(() => {
+        if (el.setSelectionRange) {
+            const len = el.value.length;
+            el.setSelectionRange(len, len);
+        }
+    });
+}
+
+function attachCursorEndEvents(element) {
+    ['focus', 'click', 'keyup'].forEach(evt => {
+        element.addEventListener(evt, () => moveCursorToEnd(element));
+    });
+}
+
+function save() {
+    localStorage.setItem('MHR_V15_DATA', JSON.stringify(state.monsters));
+    localStorage.setItem('MHR_V15_STATS', JSON.stringify(state.stats));
+    localStorage.setItem('MHR_V18_TARGETS', JSON.stringify(state.targets));
+    localStorage.setItem('MHR_V17_PRESETS', JSON.stringify(state.presets));
+}
+
+function exportData() {
+    const backupObj = {
+        monsters: state.monsters,
+        stats: state.stats,
+        targets: state.targets,
+        presets: state.presets,
+        version: "1.18.6"
+    };
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backupObj, null, 2));
+    const a = document.createElement('a');
+    a.setAttribute("href", dataStr);
+    a.setAttribute("download", `mhr_roulette_backup_${new Date().toISOString().slice(0,10)}.json`);
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+}
+
+function importData(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            const data = JSON.parse(e.target.result);
+            if (!data.monsters) throw new Error("無効なファイルフォーマットです");
+
+            if (confirm("バックアップファイルからデータを復元しますか？\n（現在の設定・記録は上書きされます）")) {
+                state.monsters = data.monsters || defaultData;
+                state.stats = data.stats || {};
+                state.targets = data.targets || {};
+                
+                let importedPresets = [null, null, null];
+                if (Array.isArray(data.presets)) {
+                    for (let i = 0; i < 3; i++) {
+                        if (data.presets[i] !== undefined) importedPresets[i] = data.presets[i];
+                    }
+                }
+                state.presets = importedPresets;
+                
+                state.curIdx = null;
+                state.lastIdx = null;
+
+                save();
+
+                renderSettings();
+                renderPresets();
+                refresh();
+                alert("設定の復元が完了しました！");
+            }
+        } catch (err) {
+            alert("ファイルの読み込みに失敗しました。正しいバックアップファイルを選択してください。");
+        }
+    };
+    reader.readAsText(file);
+    event.target.value = "";
+}
+
+function renderPresets() {
+    const area = document.getElementById('presets-list-area');
+    area.innerHTML = "";
+    
+    state.presets.forEach((p, i) => {
+        const row = document.createElement('div');
+        row.className = 'preset-row';
+        
+        if (p) {
+            row.innerHTML = `
+                <div class="preset-name">スロット${i+1}: ${p.name} <small style="color:#888; font-weight:normal;">(${p.data.filter(m=>m.enabled).length}体有効)</small></div>
+                <div style="display:flex; gap:3px;">
+                    <button class="preset-action-btn" style="background:#2ecc71;" onclick="loadPreset(${i})">読込</button>
+                    <button class="preset-action-btn" style="background:#e67e22;" onclick="savePreset(${i}, true)">上書</button>
+                    <button class="preset-action-btn" style="background:#e74c3c; padding:4px 6px;" onclick="deletePreset(${i})">❌</button>
+                </div>
+            `;
+        } else {
+            row.innerHTML = `
+                <div class="preset-name preset-empty">スロット${i+1}: 未登録</div>
+                <button class="preset-action-btn" style="background:#3498db;" onclick="savePreset(${i}, false)">保存</button>
+            `;
+        }
+        area.appendChild(row);
+    });
+}
+
+function savePreset(slotIdx, isOverwrite) {
+    let pName = "マイセット";
+    if (isOverwrite) {
+        if (!confirm(`スロット${slotIdx+1} のプリセットを現在の設定で上書きしますか？`)) return;
+        pName = state.presets[slotIdx].name;
+    } else {
+        const input = prompt(`プリセット${slotIdx+1} の名前を入力してください:`, `構成セット ${slotIdx+1}`);
+        if (input === null) return;
+        if (input.trim() !== "") pName = input.trim();
+    }
+    
+    state.presets[slotIdx] = {
+        name: pName,
+        data: JSON.parse(JSON.stringify(state.monsters))
+    };
+    
+    save();
+    renderPresets();
+}
+
+function loadPreset(slotIdx) {
+    const p = state.presets[slotIdx];
+    if (!p) return;
+    
+    if (confirm(`プリセット「${p.name}」を読み込みますか？\n(現在のルーレット設定は上書きされます)`)) {
+        state.monsters = JSON.parse(JSON.stringify(p.data));
+        state.curIdx = null;
+        state.lastIdx = null;
+        
+        save();
+        renderSettings();
+        renderPresets();
+        refresh();
+        alert(`プリセット「${p.name}」を適用しました。`);
+    }
+}
+
+function deletePreset(slotIdx) {
+    if (confirm(`スロット${slotIdx+1} のプリセットを削除しますか？`)) {
+        state.presets[slotIdx] = null;
+        save();
+        renderPresets();
+    }
+}
+
+function renderIndices() {
+    const exBox = document.getElementById('ex-index');
+    exBox.innerHTML = "";
+    for(let i=1; i<=9; i++) {
+        const btn = document.createElement('button');
+        btn.className = 'index-btn' + (state.searchLevel == i ? ' active' : '');
+        btn.innerText = 'EX' + i;
+        btn.onclick = () => { state.searchLevel = (state.searchLevel == i) ? null : i; updateBulkLabel(); renderIndices(); renderSettings(); };
+        exBox.appendChild(btn);
+    }
+    const kanaBox = document.getElementById('kana-index');
+    kanaBox.innerHTML = "";
+    kanaGroups.forEach(g => {
+        const btn = document.createElement('button');
+        btn.className = 'index-btn' + (state.searchKana == g.label ? ' active' : '');
+        btn.innerText = g.label + '行';
+        btn.onclick = () => { state.searchKana = (state.searchKana == g.label) ? null : g.label; renderIndices(); renderSettings(); };
+        kanaBox.appendChild(btn);
+    });
+    updateBulkLabel();
+}
+
+function updateBulkLabel() {
+    const onBtn = document.getElementById('btn-ex-on');
+    const offBtn = document.getElementById('btn-ex-off');
+    const label = state.searchLevel ? `EX${state.searchLevel}` : "全EX";
+    onBtn.innerText = `${label}有効`;
+    offBtn.innerText = `${label}無効`;
+}
+
+function bulkEx(v) {
+    state.monsters.forEach(m => {
+        if(!state.searchLevel || m.ex == state.searchLevel) m.enabled = v;
+    });
+    save(); renderSettings(); renderPresets(); refresh();
+}
+
+function resetSearch() {
+    state.searchLevel = null; state.searchKana = null;
+    document.getElementById('free-search').value = "";
+    renderIndices(); renderSettings();
+}
+
+function getFiltered() {
+    const free = document.getElementById('free-search').value.toLowerCase();
+    const kanaRegex = state.searchKana ? kanaGroups.find(g => g.label === state.searchKana).res : null;
+    let list = state.monsters.map((m, i) => ({...m, oid: i})).filter(m => {
+        if(state.searchLevel && m.ex != state.searchLevel) return false;
+        if(kanaRegex && !kanaRegex.test(m.name)) return false;
+        if(free && !m.name.toLowerCase().includes(free)) return false;
+        return true;
+    });
+    return list;
+}
+
+function moveItem(originalIndex, direction) {
+    const targetIndex = originalIndex + direction;
+    if (targetIndex < 0 || targetIndex >= state.monsters.length) return;
+
+    swapMonsterData(originalIndex, targetIndex);
+    save();
+    renderSettings();
+    refresh();
+}
+
+function swapMonsterData(idx1, idx2) {
+    const temp = state.monsters[idx1];
+    state.monsters[idx1] = state.monsters[idx2];
+    state.monsters[idx2] = temp;
+
+    const swapData = (obj) => {
+        const v1 = obj[idx1];
+        const v2 = obj[idx2];
+        if (v2 !== undefined) obj[idx1] = v2; else delete obj[idx1];
+        if (v1 !== undefined) obj[idx2] = v1; else delete obj[idx2];
+    };
+    swapData(state.stats);
+    swapData(state.targets);
+
+    if (state.curIdx === idx1) state.curIdx = idx2;
+    else if (state.curIdx === idx2) state.curIdx = idx1;
+    
+    if (state.lastIdx === idx1) state.lastIdx = idx2;
+    else if (state.lastIdx === idx2) state.lastIdx = idx1;
+}
+
+function toggleElementSelection(monsterIndex, targetElem) {
+    let currentElems = state.monsters[monsterIndex].elems || [];
+    
+    if (targetElem === "なし") {
+        state.monsters[monsterIndex].elems = ["なし"];
+        save(); renderSettings(); refresh();
+        return;
+    }
+
+    currentElems = currentElems.filter(e => e !== "なし");
+
+    if (currentElems.includes(targetElem)) {
+        currentElems = currentElems.filter(e => e !== targetElem);
+        if (currentElems.length === 0) currentElems = ["なし"];
+    } else {
+        if (currentElems.length >= 2) {
+            currentElems.shift();
+        }
+        currentElems.push(targetElem);
+    }
+
+    state.monsters[monsterIndex].elems = currentElems;
+    save(); renderSettings(); refresh();
+}
+
+/* ドラッグ＆ドロップ（PC/スマホ両対応）の変数を定義 */
+let draggedElement = null;
+let draggedIndex = null;
+let activeRow = null;
+
+function renderSettings() {
+    const container = document.getElementById('edit-list-container');
+    container.innerHTML = "";
+    
+    const isFiltered = !!(state.searchLevel || state.searchKana || document.getElementById('free-search').value.trim());
+
+    getFiltered().forEach((m) => {
+        const targetVal = state.targets[m.oid] !== undefined ? state.targets[m.oid] : 0;
+        const currentKillVal = state.stats[m.oid] !== undefined ? state.stats[m.oid] : 0;
+        const div = document.createElement('div');
+        div.className = 'edit-row' + (m.enabled ? '' : ' disabled');
+        div.dataset.index = m.oid;
+        if (!isFiltered) div.draggable = true;
+
+        div.innerHTML = `
+            <!-- 1行目: ドラッグ・移動ボタン・チェック・EX・名前・削除 -->
+            <div style="display:flex; align-items:center; gap:4px; width:100%;">
+                <span class="drag-handle" style="${isFiltered ? 'opacity:0.3; cursor:default;' : ''}">☰</span>
+                <div style="display:flex; flex-direction:column; gap:1px;">
+                    <button class="move-btn" onclick="moveItem(${m.oid}, -1)" ${m.oid === 0 || isFiltered ? 'disabled' : ''}>▲</button>
+                    <button class="move-btn" onclick="moveItem(${m.oid}, 1)" ${m.oid === state.monsters.length - 1 || isFiltered ? 'disabled' : ''}>▼</button>
+                </div>
+                <input type="checkbox" ${m.enabled?'checked':''} onchange="toggleEnable(${m.oid}, this.checked)">
+                <span style="font-size:0.65rem; color:#888; width:25px; shrink:0;">EX${m.ex}</span>
+                <input type="text" class="input-text" value="${m.name}" oninput="state.monsters[${m.oid}].name=this.value; save(); refresh();">
+                <button class="delete-btn" onclick="deleteItem(${m.oid}, '${m.name}')" title="削除">❌</button>
+            </div>
+            
+            <!-- 2行目: 討伐数（入力＋1加算ボタン）・目標数入力欄 ＆ おすすめ属性ボタン -->
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding-left:45px;">
+                <div style="display:flex; align-items:center; gap:2px; font-size:0.7rem; color:#aaa; shrink:0;">
+                    討伐:<input type="text" inputmode="numeric" pattern="[0-9]*" class="number-input kill-num-input" value="${currentKillVal}" oninput="updateKillValue(${m.oid}, this)">
+                    <button class="plus-one-btn" onclick="incrementKillValue(${m.oid})">+1</button>
+                    目標:<input type="text" inputmode="numeric" pattern="[0-9]*" class="number-input target-num-input" value="${targetVal}" oninput="updateTargetValue(${m.oid}, this)">体
+                </div>
+                <div style="display:flex; gap:2px; flex:1;" id="el-${m.oid}"></div>
+            </div>
+        `;
+
+        const sel = div.querySelector(`#el-${m.oid}`);
+        const currentSelected = m.elems || ["なし"];
+        
+        elementsList.forEach(e => {
+            const btn = document.createElement('button');
+            btn.className = 'elem-btn' + (currentSelected.includes(e) ? ' active' : '');
+            btn.dataset.elem = e;
+            btn.innerText = e;
+            btn.onclick = () => { toggleElementSelection(m.oid, e); };
+            sel.appendChild(btn);
+        });
+
+        // 動的生成された数値入力欄にカーソル末尾自動移動イベントを登録
+        div.querySelectorAll('.number-input').forEach(attachCursorEndEvents);
+
+        // ドラッグ＆ドロップ (PC Drag API) イベントの割り当て
+        if (!isFiltered) {
+            div.addEventListener('dragstart', (e) => {
+                draggedElement = div;
+                draggedIndex = parseInt(div.dataset.index);
+                div.classList.add('dragging');
+                e.dataTransfer.effectAllowed = 'move';
+            });
+
+            div.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'move';
+            });
+
+            div.addEventListener('drop', (e) => {
+                e.preventDefault();
+                if (draggedElement && draggedElement !== div) {
+                    const targetIndex = parseInt(div.dataset.index);
+                    swapMonsterData(draggedIndex, targetIndex);
+                    save();
+                    renderSettings();
+                    refresh();
+                }
+            });
+
+            div.addEventListener('dragend', () => {
+                if (draggedElement) draggedElement.classList.remove('dragging');
+                draggedElement = null;
+                draggedIndex = null;
+            });
+
+            // タッチ操作（スマホ）用ドラッグ＆ドロップ処理
+            const handle = div.querySelector('.drag-handle');
+            handle.addEventListener('touchstart', (e) => {
+                activeRow = div;
+                draggedIndex = parseInt(div.dataset.index);
+                div.classList.add('dragging');
+            }, {passive: true});
+
+            handle.addEventListener('touchmove', (e) => {
+                if (!activeRow) return;
+                const touchLocation = e.touches[0];
+                const targetEl = document.elementFromPoint(touchLocation.clientX, touchLocation.clientY);
+                if (!targetEl) return;
+                const targetRow = targetEl.closest('.edit-row');
+                
+                if (targetRow && targetRow !== activeRow) {
+                    const targetIndex = parseInt(targetRow.dataset.index);
+                    swapMonsterData(draggedIndex, targetIndex);
+                    draggedIndex = targetIndex;
+                    save();
+                    renderSettings();
+                    refresh();
+                }
+            }, {passive: true});
+
+            handle.addEventListener('touchend', () => {
+                if (activeRow) activeRow.classList.remove('dragging');
+                activeRow = null;
+                draggedIndex = null;
+            });
+        }
+
+        container.appendChild(div);
+    });
+}
+
+/* 数値入力時の「頭の0」を除去する補助関数 */
+function sanitizeNumberString(str) {
+    const digitsOnly = str.replace(/[^0-9]/g, '');
+    if (!digitsOnly) return '0';
+    const parsed = parseInt(digitsOnly, 10);
+    return isNaN(parsed) ? '0' : String(parsed);
+}
+
+function updateKillValue(index, inputEl) {
+    const cleanedStr = sanitizeNumberString(inputEl.value);
+    if (inputEl.value !== cleanedStr) {
+        inputEl.value = cleanedStr;
+        moveCursorToEnd(inputEl);
+    }
+    state.stats[index] = parseInt(cleanedStr, 10);
+    save();
+    refresh();
+}
+
+function incrementKillValue(index) {
+    state.stats[index] = (state.stats[index] || 0) + 1;
+    save();
+    renderSettings();
+    refresh();
+}
+
+function updateTargetValue(index, inputEl) {
+    const cleanedStr = sanitizeNumberString(inputEl.value);
+    if (inputEl.value !== cleanedStr) {
+        inputEl.value = cleanedStr;
+        moveCursorToEnd(inputEl);
+    }
+    state.targets[index] = parseInt(cleanedStr, 10);
+    save();
+    refresh();
+}
+
+function formatBulkTargetInput(inputEl) {
+    const cleanedStr = sanitizeNumberString(inputEl.value);
+    if (inputEl.value !== cleanedStr) {
+        inputEl.value = cleanedStr;
+        moveCursorToEnd(inputEl);
+    }
+}
+
+function setBulkTarget() {
+    const bulkInput = document.getElementById('bulk-target-input');
+    const cleanedStr = sanitizeNumberString(bulkInput.value);
+    const targetVal = parseInt(cleanedStr, 10);
+    
+    const targets = getFiltered();
+    if (targets.length === 0) return;
+
+    if (confirm(`現在表示中の ${targets.length} 体の目標討伐数をご一括で ${targetVal} 体 に設定しますか？`)) {
+        targets.forEach(m => {
+            state.targets[m.oid] = targetVal;
+        });
+        save();
+        renderSettings();
+        refresh();
+    }
+}
+
+function clearBulkTarget() {
+    const targets = getFiltered();
+    if (targets.length === 0) return;
+
+    if (confirm(`現在表示中の ${targets.length} 体の目標討伐数をすべて 0 にクリアしますか？`)) {
+        targets.forEach(m => {
+            state.targets[m.oid] = 0;
+        });
+        save();
+        renderSettings();
+        refresh();
+    }
+}
+
+function toggleEnable(i, v) { state.monsters[i].enabled = v; save(); renderSettings(); refresh(); }
+function selectAll(b) { getFiltered().forEach(m => state.monsters[m.oid].enabled = b); save(); renderSettings(); refresh(); }
+
+function addNewItem() { 
+    state.monsters.push({
+        ex: state.searchLevel ? String(state.searchLevel) : "1", 
+        name: "新規モンスター", 
+        elems: ["なし"], 
+        enabled: true
+    }); 
+    save(); 
+    renderSettings();
+    refresh();
+}
+
+function deleteItem(index, name) {
+    if (confirm(`「${name}」をリストから削除しますか？\n(この操作は取り消せません)`)) {
+        state.curIdx = null;
+        state.lastIdx = null;
+        
+        delete state.stats[index];
+        delete state.targets[index];
+        
+        let newStats = {}, newTargets = {};
+        Object.keys(state.stats).forEach(k => {
+            let ki = parseInt(k);
+            if (ki > index) newStats[ki - 1] = state.stats[k];
+            else if (ki < index) newStats[ki] = state.stats[k];
+        });
+        Object.keys(state.targets).forEach(k => {
+            let ki = parseInt(k);
+            if (ki > index) newTargets[ki - 1] = state.targets[k];
+            else if (ki < index) newTargets[ki] = state.targets[k];
+        });
+
+        state.stats = newStats;
+        state.targets = newTargets;
+        state.monsters.splice(index, 1);
+        
+        save();
+        renderSettings();
+        refresh();
+    }
+}
+
+function toggleSettings() {
+    const p = document.getElementById('settings-panel');
+    if(p.style.display === 'block') { p.style.display = 'none'; refresh(); }
+    else { renderIndices(); renderSettings(); renderPresets(); p.style.display = 'block'; }
+}
+
+function formatElements(elems) {
+    if (!elems || elems.length === 0) return "なし";
+    return elems.join(" / ");
+}
+
+function refresh() {
+    const cur = state.monsters[state.curIdx];
+    const killBtn = document.getElementById('kill-action-btn');
+
+    if(cur) {
+        document.getElementById('res-name').innerText = cur.name;
+        document.getElementById('res-ex').innerText = 'EX' + cur.ex;
+        document.getElementById('res-ex').style.visibility = "visible";
+        document.getElementById('res-elem').innerText = "おすすめ：" + formatElements(cur.elems);
+        document.getElementById('res-elem').style.visibility = "visible";
+        
+        const currentCount = state.stats[state.curIdx] || 0;
+        const currentTarget = state.targets[state.curIdx] || 0;
+        
+        let countText = "";
+        if (currentTarget > 0) {
+            const remaining = currentTarget - currentCount;
+            if (remaining > 0) {
+                countText = `現在 ${currentCount}/${currentTarget}体 (目標まであと ${remaining} 体)`;
+            } else {
+                countText = `現在 ${currentCount}/${currentTarget}体 (🎉 目標達成！)`
+            }
+        } else {
+            countText = `討伐数: ${currentCount}体`;
+        }
+        
+        const countElem = document.getElementById('res-count');
+        countElem.innerText = countText;
+        countElem.style.visibility = "visible";
+
+        killBtn.innerText = `${cur.name} を討伐完了 (+1)`;
+        killBtn.disabled = false;
+    } else {
+        document.getElementById('res-name').innerText = "ターゲット";
+        document.getElementById('res-ex').style.visibility = "hidden";
+        document.getElementById('res-elem').style.visibility = "hidden";
+        document.getElementById('res-count').style.visibility = "hidden";
+        
+        killBtn.innerText = "討伐完了 (+1)";
+        killBtn.disabled = true;
+    }
+
+    const total = Object.values(state.stats).reduce((a, b) => a + b, 0);
+    document.getElementById('total-count').innerText = total;
+    document.getElementById('active-count').innerText = state.monsters.filter(m => m.enabled).length;
+    document.getElementById('total-monsters').innerText = state.monsters.length;
+    
+    const list = document.getElementById('history-list'); list.innerHTML = "";
+    state.monsters.forEach((m, i) => {
+        // ルーレットから外している（enabledがfalse）項目は討伐記録に表示しない
+        if(!m.enabled) return;
+
+        const count = state.stats[i] || 0;
+        const target = state.targets[i] || 0;
+        const isCurrent = (i === state.curIdx);
+        
+        // 目標が設定されており、かつ討伐数が目標に達している場合は記録リストから非表示にする
+        if(target > 0 && count >= target) return;
+
+        if(count > 0 || target > 0 || isCurrent) {
+            const li = document.createElement('li'); 
+            li.style.cssText = `padding:6px; border-bottom:1px solid #333; font-size:0.8rem; ${isCurrent ? 'background:rgba(255, 71, 87, 0.15); border-left:3px solid var(--accent-color);' : ''}`;
+            
+            let targetText = target > 0 ? ` / <span style="color:#888;">${target}体</span>` : "";
+            let percent = target > 0 ? Math.min(100, Math.floor((count / target) * 100)) : 0;
+            
+            li.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span>${m.name} ${isCurrent ? '<small style="color:var(--accent-color); font-weight:bold;">◀ 当選中</small>' : ''}</span>
+                    <span><b>${count}</b>${targetText}</span>
+                </div>
+                ${target > 0 ? `<div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${percent}%;"></div></div>` : ''}
+            `;
+            list.appendChild(li);
+        }
+    });
+}
+
+function draw() {
+    const poolAll = state.monsters.map((m, i) => ({...m, idx: i})).filter(m => m.enabled);
+    if(poolAll.length === 0) return alert("有効なモンスターを選択してください");
+
+    if(state.curIdx !== null) {
+        state.lastIdx = state.curIdx;
+    }
+
+    let pool = [...poolAll];
+    if(pool.length > 1 && state.lastIdx !== null) {
+        pool = pool.filter(m => m.idx !== state.lastIdx);
+    }
+
+    const s = pool[Math.floor(Math.random() * pool.length)];
+    state.curIdx = s.idx; 
+    
+    if (state.stats[state.curIdx] === undefined) {
+        state.stats[state.curIdx] = 0;
+    }
+
+    save(); refresh();
+}
+
+function addKillCount() {
+    if (state.curIdx !== null) {
+        state.stats[state.curIdx] = (state.stats[state.curIdx] || 0) + 1;
+        save();
+        refresh();
+    }
+}
+
+function resetStatsOnly() { if(confirm("記録をリセットしますか？")){ state.stats = {}; state.lastIdx = null; state.curIdx = null; save(); refresh(); } }
+
+// 一括設定用入力欄にカーソル末尾移動イベントを設定
+document.querySelectorAll('.number-input').forEach(attachCursorEndEvents);
+
+save();
+refresh();
+</script>
+</body>
+</html>
