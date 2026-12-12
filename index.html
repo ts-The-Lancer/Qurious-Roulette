@@ -201,7 +201,6 @@
             gap: 3px;
             margin-bottom: 8px;
         }
-        .ex-grid { grid-template-columns: repeat(9, 1fr); }
         .kana-grid { grid-template-columns: repeat(5, 1fr); }
 
         .index-btn {
@@ -327,16 +326,38 @@
         }
 
         /* 属性ごとの選択時カラー */
-        .elem-btn.active[data-elem="火"] { background: #e74c3c; color: white; border-color: #c0392b; font-weight: bold; }
-        .elem-btn.active[data-elem="水"] { background: #3498db; color: white; border-color: #2980b9; font-weight: bold; }
-        .elem-btn.active[data-elem="雷"] { background: #f1c40f; color: #1a1a1a; border-color: #f39c12; font-weight: bold; }
-        .elem-btn.active[data-elem="氷"] { background: #00d2d3; color: #1a1a1a; border-color: #01a3a4; font-weight: bold; }
-        .elem-btn.active[data-elem="龍"] { background: #ff4757; color: white; border-color: #e84118; font-weight: bold; }
-        .elem-btn.active[data-elem="毒"] { background: #9b59b6; color: white; border-color: #8e44ad; font-weight: bold; }
-        .elem-btn.active[data-elem="爆破"] { background: #e67e22; color: white; border-color: #d35400; font-weight: bold; }
-        .elem-btn.active[data-elem="麻痺"] { background: #ecf0f1; color: #1a1a1a; border-color: #bdc3c7; font-weight: bold; }
-        .elem-btn.active[data-elem="睡眠"] { background: #ecf0f1; color: #1a1a1a; border-color: #bdc3c7; font-weight: bold; }
-        .elem-btn.active[data-elem="なし"] { background: #ecf0f1; color: #1a1a1a; border-color: #bdc3c7; font-weight: bold; }
+        .elem-btn.active[data-elem="火"] { background: #e74c3c !important; color: #ffffff !important; border-color: #c0392b !important; font-weight: bold !important; }
+        .elem-btn.active[data-elem="水"] { background: #3498db !important; color: #ffffff !important; border-color: #2980b9 !important; font-weight: bold !important; }
+        .elem-btn.active[data-elem="雷"] { background: #f1c40f !important; color: #1a1a1a !important; border-color: #f39c12 !important; font-weight: bold !important; }
+        .elem-btn.active[data-elem="氷"] { background: #00d2d3 !important; color: #1a1a1a !important; border-color: #01a3a4 !important; font-weight: bold !important; }
+        .elem-btn.active[data-elem="龍"] { background: #ff79c6 !important; color: #1a1a1a !important; border-color: #ff55b8 !important; font-weight: bold !important; }
+        .elem-btn.active[data-elem="毒"] { background: #9b59b6 !important; color: #ffffff !important; border-color: #8e44ad !important; font-weight: bold !important; }
+        .elem-btn.active[data-elem="爆破"] { background: #e67e22 !important; color: #ffffff !important; border-color: #d35400 !important; font-weight: bold !important; }
+        .elem-btn.active[data-elem="麻痺"] { background: #f39c12 !important; color: #1a1a1a !important; border-color: #d68910 !important; font-weight: bold !important; }
+        .elem-btn.active[data-elem="睡眠"] { background: #1abc9c !important; color: #1a1a1a !important; border-color: #16a085 !important; font-weight: bold !important; }
+        .elem-btn.active[data-elem="なし"] { background: #ecf0f1 !important; color: #1a1a1a !important; border-color: #bdc3c7 !important; font-weight: bold !important; }
+
+        /* ルーレット結果のおすすめ属性バッジ */
+        .res-elem-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            background: #2a2a2a;
+            color: #e0e0e0;
+            border: 1px solid #555;
+            padding: 4px 12px;
+            border-radius: 20px;
+            visibility: hidden;
+        }
+        .res-elem-chip {
+            display: inline-block;
+            padding: 1px 8px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
 
         .delete-btn {
             background: none;
@@ -494,12 +515,10 @@
         </div>
 
         <div class="search-container">
-            <div class="search-label">① EXレベル選択 (一括操作の対象)</div>
-            <div class="index-grid ex-grid" id="ex-index"></div>
-
-            <div class="search-label">② 頭文字検索 (絞り込み)</div>
+            <div class="search-label">① 頭文字検索 (絞り込み)</div>
             <div class="index-grid kana-grid" id="kana-index"></div>
 
+            <div class="search-label">② 名前で検索</div>
             <div style="display:flex; gap:5px;">
                 <input type="text" id="free-search" style="background:#1a1a1a; border:1px solid #555; color:#fff; padding:6px; border-radius:4px; flex-grow:1; font-size:0.8rem; min-width:0;" placeholder="名前で検索...">
                 <button type="button" id="reset-search-btn" style="background:#555; border:none; color:white; padding:0 8px; border-radius:4px; cursor:pointer; font-size:0.75rem; flex-shrink:0;">解除</button>
@@ -511,8 +530,6 @@
             <div style="width:100%; font-size:0.65rem; color:#888; margin-bottom:2px;">一括操作 (表示中のモンスター対象):</div>
             <button type="button" id="select-all-on-btn" class="bulk-btn" style="background:#2ecc71;">全て有効</button>
             <button type="button" id="select-all-off-btn" class="bulk-btn" style="background:#e74c3c;">全て無効</button>
-            <button type="button" id="btn-ex-on" class="bulk-btn" style="background:#3498db;">全EX有効</button>
-            <button type="button" id="btn-ex-off" class="bulk-btn" style="background:#e67e22;">全EX無効</button>
 
             <div style="width:100%; border-top:1px dashed #444; margin:4px 0;"></div>
 
@@ -539,7 +556,7 @@
                 <div id="res-ex" style="background:#444; color:#fff; font-size:0.7rem; padding:2px 8px; border-radius:4px; visibility:hidden;">EX-</div>
                 <div id="res-name" style="font-size:1.6rem; font-weight:bold; color:#fff; word-break:break-all;">ターゲット</div>
                 <div id="res-count" style="font-size:1rem; font-weight:bold; color:#2ecc71; visibility:hidden;">現在 0/0体</div>
-                <div id="res-elem" style="font-size:0.8rem; color:var(--accent-color); border:1px solid var(--accent-color); padding:2px 10px; border-radius:20px; visibility:hidden;">-</div>
+                <div id="res-elem" class="res-elem-badge">-</div>
             </div>
 
             <div class="stats-info">
@@ -565,6 +582,19 @@
 
 <script>
 const elementsList = ["火", "水", "雷", "氷", "龍", "毒", "麻痺", "睡眠", "爆破", "なし"];
+const elementColors = {
+    "火": { bg: "#e74c3c", text: "#ffffff", border: "#c0392b" },
+    "水": { bg: "#3498db", text: "#ffffff", border: "#2980b9" },
+    "雷": { bg: "#f1c40f", text: "#1a1a1a", border: "#f39c12" },
+    "氷": { bg: "#00d2d3", text: "#1a1a1a", border: "#01a3a4" },
+    "龍": { bg: "#ff79c6", text: "#1a1a1a", border: "#ff55b8" },
+    "毒": { bg: "#9b59b6", text: "#ffffff", border: "#8e44ad" },
+    "爆破": { bg: "#e67e22", text: "#ffffff", border: "#d35400" },
+    "麻痺": { bg: "#f39c12", text: "#1a1a1a", border: "#d68910" },
+    "睡眠": { bg: "#1abc9c", text: "#1a1a1a", border: "#16a085" },
+    "なし": { bg: "#ecf0f1", text: "#1a1a1a", border: "#bdc3c7" }
+};
+
 const kanaGroups = [
     {label:"ア", res:/^[ア-オ]/}, {label:"カ", res:/^[カ-コガ-ゴ]/}, {label:"サ", res:/^[サ-ソザ-ゾ]/},
     {label:"タ", res:/^[タ-トダ-ド]/}, {label:"ナ", res:/^[ナ-ノ]/}, {label:"ハ", res:/^[ハ-ホバ-ボパ-ポ]/},
@@ -617,7 +647,6 @@ let state = {
     presets: normalizeThreeSlots(safeGetStorage('MHR_V17_PRESETS', null)),
     curIdx: null,
     lastIdx: null,
-    searchLevel: null,
     searchKana: null
 };
 
@@ -931,22 +960,6 @@ function deletePreset(slotIdx) {
 }
 
 function renderIndices() {
-    const exBox = document.getElementById('ex-index');
-    exBox.innerHTML = "";
-    for (let i = 1; i <= 9; i++) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'index-btn' + (state.searchLevel == i ? ' active' : '');
-        btn.innerText = 'EX' + i;
-        btn.addEventListener('click', () => {
-            state.searchLevel = (state.searchLevel == i) ? null : i;
-            updateBulkLabel();
-            renderIndices();
-            renderSettings();
-        });
-        exBox.appendChild(btn);
-    }
-
     const kanaBox = document.getElementById('kana-index');
     kanaBox.innerHTML = "";
     kanaGroups.forEach(g => {
@@ -961,29 +974,9 @@ function renderIndices() {
         });
         kanaBox.appendChild(btn);
     });
-    updateBulkLabel();
-}
-
-function updateBulkLabel() {
-    const onBtn = document.getElementById('btn-ex-on');
-    const offBtn = document.getElementById('btn-ex-off');
-    const label = state.searchLevel ? `EX${state.searchLevel}` : "全EX";
-    onBtn.innerText = `${label}有効`;
-    offBtn.innerText = `${label}無効`;
-}
-
-function bulkEx(v) {
-    state.monsters.forEach(m => {
-        if (!state.searchLevel || m.ex == state.searchLevel) m.enabled = v;
-    });
-    save();
-    renderSettings();
-    renderPresets();
-    refresh();
 }
 
 function resetSearch() {
-    state.searchLevel = null;
     state.searchKana = null;
     document.getElementById('free-search').value = "";
     renderIndices();
@@ -994,7 +987,6 @@ function getFiltered() {
     const free = document.getElementById('free-search').value.toLowerCase();
     const kanaRegex = state.searchKana ? kanaGroups.find(g => g.label === state.searchKana).res : null;
     return state.monsters.map((m, i) => ({...m, oid: i})).filter(m => {
-        if (state.searchLevel && m.ex != state.searchLevel) return false;
         if (kanaRegex && !kanaRegex.test(m.name)) return false;
         if (free && !m.name.toLowerCase().includes(free)) return false;
         return true;
@@ -1069,7 +1061,7 @@ function renderSettings() {
     if (!container) return;
     container.innerHTML = "";
 
-    const isFiltered = !!(state.searchLevel || state.searchKana || document.getElementById('free-search').value.trim());
+    const isFiltered = !!(state.searchKana || document.getElementById('free-search').value.trim());
 
     getFiltered().forEach((m) => {
         const targetVal = state.targets[m.oid] !== undefined ? state.targets[m.oid] : 0;
@@ -1296,7 +1288,7 @@ function selectAll(b) {
 
 function addNewItem() {
     state.monsters.push({
-        ex: state.searchLevel ? String(state.searchLevel) : "1",
+        ex: "1",
         name: "新規モンスター",
         elems: ["なし"],
         enabled: true
@@ -1353,9 +1345,40 @@ function toggleSettings(forceState) {
     }
 }
 
-function formatElements(elems) {
-    if (!elems || elems.length === 0) return "なし";
-    return elems.join(" / ");
+function renderResultElements(elems) {
+    const elBox = document.getElementById('res-elem');
+    if (!elBox) return;
+    const list = (elems && elems.length > 0) ? elems : ["なし"];
+
+    elBox.innerHTML = "";
+    const labelSpan = document.createElement('span');
+    labelSpan.textContent = "おすすめ：";
+    elBox.appendChild(labelSpan);
+
+    list.forEach((elName, idx) => {
+        if (idx > 0) {
+            const sep = document.createElement('span');
+            sep.textContent = "/";
+            sep.style.color = "#888";
+            elBox.appendChild(sep);
+        }
+        const styleInfo = elementColors[elName] || elementColors["なし"];
+        const chip = document.createElement('span');
+        chip.className = 'res-elem-chip';
+        chip.textContent = elName;
+        chip.style.backgroundColor = styleInfo.bg;
+        chip.style.color = styleInfo.text;
+        chip.style.border = `1px solid ${styleInfo.border}`;
+        elBox.appendChild(chip);
+    });
+
+    if (list.length === 1) {
+        const singleStyle = elementColors[list[0]] || elementColors["なし"];
+        elBox.style.borderColor = singleStyle.border;
+    } else {
+        elBox.style.borderColor = "#555";
+    }
+    elBox.style.visibility = "visible";
 }
 
 function refresh() {
@@ -1366,8 +1389,7 @@ function refresh() {
         document.getElementById('res-name').innerText = cur.name;
         document.getElementById('res-ex').innerText = 'EX' + cur.ex;
         document.getElementById('res-ex').style.visibility = "visible";
-        document.getElementById('res-elem').innerText = "おすすめ：" + formatElements(cur.elems);
-        document.getElementById('res-elem').style.visibility = "visible";
+        renderResultElements(cur.elems);
 
         const currentCount = state.stats[state.curIdx] || 0;
         const currentTarget = state.targets[state.curIdx] || 0;
@@ -1477,7 +1499,7 @@ function resetStatsOnly() {
     }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+function initApp() {
     applyTheme(state.theme);
     renderColorPresets();
 
@@ -1494,9 +1516,11 @@ document.addEventListener('DOMContentLoaded', () => {
         save();
     };
 
-    accentPicker.addEventListener('input', onColorChange);
-    bgPicker.addEventListener('input', onColorChange);
-    panelPicker.addEventListener('input', onColorChange);
+    if (accentPicker && bgPicker && panelPicker) {
+        accentPicker.addEventListener('input', onColorChange);
+        bgPicker.addEventListener('input', onColorChange);
+        panelPicker.addEventListener('input', onColorChange);
+    }
 
     document.getElementById('settings-toggle-btn').addEventListener('click', () => toggleSettings());
     document.getElementById('save-close-settings-btn').addEventListener('click', () => toggleSettings(false));
@@ -1507,8 +1531,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('reset-search-btn').addEventListener('click', resetSearch);
     document.getElementById('select-all-on-btn').addEventListener('click', () => selectAll(true));
     document.getElementById('select-all-off-btn').addEventListener('click', () => selectAll(false));
-    document.getElementById('btn-ex-on').addEventListener('click', () => bulkEx(true));
-    document.getElementById('btn-ex-off').addEventListener('click', () => bulkEx(false));
     document.getElementById('bulk-target-input').addEventListener('input', function() { formatBulkTargetInput(this); });
     document.getElementById('bulk-target-apply-btn').addEventListener('click', setBulkTarget);
     document.getElementById('bulk-target-clear-btn').addEventListener('click', clearBulkTarget);
@@ -1521,7 +1543,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     save();
     refresh();
-});
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initApp);
+} else {
+    initApp();
+}
 </script>
 </body>
 </html>
