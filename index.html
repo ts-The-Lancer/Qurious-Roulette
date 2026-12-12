@@ -530,6 +530,8 @@
             <div style="width:100%; font-size:0.65rem; color:#888; margin-bottom:2px;">一括操作 (表示中のモンスター対象):</div>
             <button type="button" id="select-all-on-btn" class="bulk-btn" style="background:#2ecc71;">全て有効</button>
             <button type="button" id="select-all-off-btn" class="bulk-btn" style="background:#e74c3c;">全て無効</button>
+            <button type="button" id="disable-completed-btn" class="bulk-btn" style="background:#8e44ad;">✅ 達成済み一括OFF</button>
+            <button type="button" id="bulk-delete-btn" class="bulk-btn" style="background:#c0392b;">🗑️ 表示中一括削除</button>
 
             <div style="width:100%; border-top:1px dashed #444; margin:4px 0;"></div>
 
@@ -553,7 +555,6 @@
     <div class="main-content">
         <div class="left-panel">
             <div style="background:#1e1e1e; border:1px solid #444; border-radius:10px; padding:15px 8px; min-height:200px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:6px;">
-                <div id="res-ex" style="background:#444; color:#fff; font-size:0.7rem; padding:2px 8px; border-radius:4px; visibility:hidden;">EX-</div>
                 <div id="res-name" style="font-size:1.6rem; font-weight:bold; color:#fff; word-break:break-all;">ターゲット</div>
                 <div id="res-count" style="font-size:1rem; font-weight:bold; color:#2ecc71; visibility:hidden;">現在 0/0体</div>
                 <div id="res-elem" class="res-elem-badge">-</div>
@@ -601,7 +602,7 @@ const kanaGroups = [
     {label:"マ", res:/^[マ-モ]/}, {label:"ヤ", res:/^[ヤ-ヨ]/}, {label:"ラ", res:/^[ラ-ロ]/}, {label:"ワ", res:/^[ワ]/}
 ];
 const defaultData = [
-    {ex:"1", name:"オサイズチ", elems:["雷"], enabled:true}, {ex:"1", name:"ドスバギィ", elems:["火"], enabled:true}, {ex:"1", name:"クルルヤック", elems:["水"], enabled:true}, {ex:"1", name:"ドスフロギィ", elems:["氷"], enabled:true}, {ex:"1", name:"アオアシラ", elems:["火"], enabled:true}, {ex:"1", name:"ウルクスス", elems:["火"], enabled:true}, {ex:"1", name:"ラングロトラ", elems:["水"], enabled:true}, {ex:"2", name:"アケノシルム", elems:["水"], enabled:true}, {ex:"2", name:"ロアルドロス", elems:["火"], enabled:true}, {ex:"2", name:"ボルボロス", elems:["火"], enabled:true}, {ex:"2", name:"ダイミョウザザミ", elems:["雷"], enabled:true}, {ex:"2", name:"フルフル", elems:["火"], enabled:true}, {ex:"2", name:"ヨツミワドウ", elems:["雷"], enabled:true}, {ex:"2", name:"ビシュテンゴ", elems:["氷"], enabled:true}, {ex:"3", name:"ビシュテンゴ亜種", elems:["水"], enabled:true}, {ex:"3", name:"プケプケ", elems:["雷"], enabled:true}, {ex:"3", name:"ジュラトドス", elems:["爆破"], enabled:true}, {ex:"2", name:"バサルモス", elems:["龍"], enabled:true}, {ex:"3", name:"イソネミクニ", elems:["雷"], enabled:true}, {ex:"4", name:"イソネミクニ亜種", elems:["火"], enabled:true}, {ex:"3", name:"リオレイア", elems:["龍"], enabled:true}, {ex:"7", name:"リオレイア希少種", elems:["雷"], enabled:true}, {ex:"4", name:"ベリオロス", elems:["火"], enabled:true}, {ex:"3", name:"トビカガチ", elems:["水"], enabled:true}, {ex:"4", name:"マガイマガド", elems:["水"], enabled:true}, {ex:"7", name:"マガイマガド(怨嗟)", elems:["水"], enabled:true}, {ex:"3", name:"アンジャナフ", elems:["水"], enabled:true}, {ex:"4", name:"ナルガクルガ", elems:["雷"], enabled:true}, {ex:"5", name:"タマミツネ", elems:["雷"], enabled:true}, {ex:"4", name:"ゴシャハギ", elems:["火"], enabled:true}, {ex:"4", name:"ガランゴルム", elems:["雷"], enabled:true}, {ex:"3", name:"ショウグンギザミ", elems:["雷"], enabled:true}, {ex:"5", name:"リオレウス", elems:["龍"], enabled:true}, {ex:"7", name:"リオレウス希少種", elems:["水"], enabled:true}, {ex:"4", name:"オロミドロ", elems:["火"], enabled:true}, {ex:"5", name:"オロミドロ亜種", elems:["水"], enabled:true}, {ex:"5", name:"ジンオウガ", elems:["氷"], enabled:true}, {ex:"5", name:"ルナガロン", elems:["火"], enabled:true}, {ex:"5", name:"ライゼクス", elems:["爆破"], enabled:true}, {ex:"6", name:"エスピナス", elems:["氷"], enabled:true}, {ex:"7", name:"エスピナス亜種", elems:["水"], enabled:true}, {ex:"6", name:"ゴア・マガラ", elems:["火"], enabled:true}, {ex:"8", name:"ゴア・マガラ(混沌)", elems:["龍"], enabled:true}, {ex:"5", name:"セルレギオス", elems:["雷"], enabled:true}, {ex:"5", name:"ティガレックス", elems:["雷"], enabled:true}, {ex:"5", name:"ディアブロス", elems:["氷"], enabled:true}, {ex:"4", name:"ヤツカダキ", elems:["氷"], enabled:true}, {ex:"6", name:"ヤツカダキ亜種", elems:["水"], enabled:true}, {ex:"8", name:"クシャルダオラ", elems:["雷"], enabled:true}, {ex:"8", name:"オオナズチ", elems:["火"], enabled:true}, {ex:"8", name:"テオ・テスカトル", elems:["水"], enabled:true}, {ex:"9", name:"シャガルマガラ", elems:["龍"], enabled:true}, {ex:"6", name:"ラージャン", elems:["氷"], enabled:true}, {ex:"7", name:"ラージャン(激昂)", elems:["氷"], enabled:true}, {ex:"6", name:"バゼルギウス", elems:["雷"], enabled:true}, {ex:"7", name:"バゼルギウス(紅蓮)", elems:["氷"], enabled:true}, {ex:"9", name:"バルファルク", elems:["爆破"], enabled:true}
+    {name:"オサイズチ", elems:["雷"], enabled:true}, {name:"ドスバギィ", elems:["火"], enabled:true}, {name:"クルルヤック", elems:["水"], enabled:true}, {name:"ドスフロギィ", elems:["氷"], enabled:true}, {name:"アオアシラ", elems:["火"], enabled:true}, {name:"ウルクスス", elems:["火"], enabled:true}, {name:"ラングロトラ", elems:["水"], enabled:true}, {name:"アケノシルム", elems:["水"], enabled:true}, {name:"ロアルドロス", elems:["火"], enabled:true}, {name:"ボルボロス", elems:["火"], enabled:true}, {name:"ダイミョウザザミ", elems:["雷"], enabled:true}, {name:"フルフル", elems:["火"], enabled:true}, {name:"ヨツミワドウ", elems:["雷"], enabled:true}, {name:"ビシュテンゴ", elems:["氷"], enabled:true}, {name:"ビシュテンゴ亜種", elems:["水"], enabled:true}, {name:"プケプケ", elems:["雷"], enabled:true}, {name:"ジュラトドス", elems:["爆破"], enabled:true}, {name:"バサルモス", elems:["龍"], enabled:true}, {name:"イソネミクニ", elems:["雷"], enabled:true}, {name:"イソネミクニ亜種", elems:["火"], enabled:true}, {name:"リオレイア", elems:["龍"], enabled:true}, {name:"リオレイア希少種", elems:["雷"], enabled:true}, {name:"ベリオロス", elems:["火"], enabled:true}, {name:"トビカガチ", elems:["水"], enabled:true}, {name:"マガイマガド", elems:["水"], enabled:true}, {name:"マガイマガド(怨嗟)", elems:["水"], enabled:true}, {name:"アンジャナフ", elems:["水"], enabled:true}, {name:"ナルガクルガ", elems:["雷"], enabled:true}, {name:"タマミツネ", elems:["雷"], enabled:true}, {name:"ゴシャハギ", elems:["火"], enabled:true}, {name:"ガランゴルム", elems:["雷"], enabled:true}, {name:"ショウグンギザミ", elems:["雷"], enabled:true}, {name:"リオレウス", elems:["龍"], enabled:true}, {name:"リオレウス希少種", elems:["水"], enabled:true}, {name:"オロミドロ", elems:["火"], enabled:true}, {name:"オロミドロ亜種", elems:["水"], enabled:true}, {name:"ジンオウガ", elems:["氷"], enabled:true}, {name:"ルナガロン", elems:["火"], enabled:true}, {name:"ライゼクス", elems:["爆破"], enabled:true}, {name:"エスピナス", elems:["氷"], enabled:true}, {name:"エスピナス亜種", elems:["水"], enabled:true}, {name:"ゴア・マガラ", elems:["火"], enabled:true}, {name:"ゴア・マガラ(混沌)", elems:["龍"], enabled:true}, {name:"セルレギオス", elems:["雷"], enabled:true}, {name:"ティガレックス", elems:["雷"], enabled:true}, {name:"ディアブロス", elems:["氷"], enabled:true}, {name:"ヤツカダキ", elems:["氷"], enabled:true}, {name:"ヤツカダキ亜種", elems:["水"], enabled:true}, {name:"クシャルダオラ", elems:["雷"], enabled:true}, {name:"オオナズチ", elems:["火"], enabled:true}, {name:"テオ・テスカトル", elems:["水"], enabled:true}, {name:"シャガルマガラ", elems:["龍"], enabled:true}, {name:"ラージャン", elems:["氷"], enabled:true}, {name:"ラージャン(激昂)", elems:["氷"], enabled:true}, {name:"バゼルギウス", elems:["雷"], enabled:true}, {name:"バゼルギウス(紅蓮)", elems:["氷"], enabled:true}, {name:"バルファルク", elems:["爆破"], enabled:true}
 ];
 
 const defaultTheme = { accent: "#ff4757", bg: "#1a1a1a", panel: "#2d2d2d" };
@@ -1079,7 +1080,6 @@ function renderSettings() {
                     <button type="button" class="move-btn move-down-btn" ${m.oid === state.monsters.length - 1 || isFiltered ? 'disabled' : ''}>▼</button>
                 </div>
                 <input type="checkbox" class="enable-chk" ${m.enabled?'checked':''}>
-                <span style="font-size:0.65rem; color:#888; width:25px; flex-shrink:0;">EX${escapeHtml(m.ex)}</span>
                 <input type="text" class="input-text">
                 <button type="button" class="delete-btn" title="削除">❌</button>
             </div>
@@ -1286,42 +1286,97 @@ function selectAll(b) {
     refresh();
 }
 
+function disableCompletedFiltered() {
+    const completedTargets = getFiltered().filter(m => {
+        const count = state.stats[m.oid] || 0;
+        const target = state.targets[m.oid] || 0;
+        return target > 0 && count >= target && m.enabled;
+    });
+
+    if (completedTargets.length === 0) {
+        alert("現在表示中で、目標討伐数に達している有効モンスターはありません。");
+        return;
+    }
+
+    if (confirm(`目標討伐数に達している ${completedTargets.length} 体をルーレット対象から外し（無効化）ますか？`)) {
+        completedTargets.forEach(m => {
+            state.monsters[m.oid].enabled = false;
+        });
+        save();
+        renderSettings();
+        refresh();
+    }
+}
+
+function shiftIndexedMapsForInsertAtZero(obj) {
+    const next = {};
+    Object.keys(obj || {}).forEach(k => {
+        const ki = parseInt(k, 10);
+        if (!isNaN(ki)) {
+            next[ki + 1] = obj[k];
+        }
+    });
+    return next;
+}
+
 function addNewItem() {
-    state.monsters.push({
-        ex: "1",
+    state.monsters.unshift({
         name: "新規モンスター",
         elems: ["なし"],
         enabled: true
     });
+    state.stats = shiftIndexedMapsForInsertAtZero(state.stats);
+    state.targets = shiftIndexedMapsForInsertAtZero(state.targets);
+    if (state.curIdx !== null) state.curIdx += 1;
+    if (state.lastIdx !== null) state.lastIdx += 1;
+
     save();
     renderSettings();
+    const scrollBox = document.getElementById('edit-list-container');
+    if (scrollBox) scrollBox.scrollTop = 0;
     refresh();
+}
+
+function rebuildIndexedMapsAfterRemoval(removedSet) {
+    const newStats = {};
+    const newTargets = {};
+    let newIdx = 0;
+
+    for (let oldIdx = 0; oldIdx < state.monsters.length; oldIdx++) {
+        if (removedSet.has(oldIdx)) continue;
+        if (state.stats[oldIdx] !== undefined) newStats[newIdx] = state.stats[oldIdx];
+        if (state.targets[oldIdx] !== undefined) newTargets[newIdx] = state.targets[oldIdx];
+        newIdx++;
+    }
+
+    state.stats = newStats;
+    state.targets = newTargets;
+    state.monsters = state.monsters.filter((_, i) => !removedSet.has(i));
+    state.curIdx = null;
+    state.lastIdx = null;
 }
 
 function deleteItem(index, name) {
     if (confirm(`「${name}」をリストから削除しますか？\n(この操作は取り消せません)`)) {
-        state.curIdx = null;
-        state.lastIdx = null;
+        rebuildIndexedMapsAfterRemoval(new Set([index]));
+        save();
+        renderSettings();
+        refresh();
+    }
+}
 
-        delete state.stats[index];
-        delete state.targets[index];
+function bulkDeleteFiltered() {
+    const targets = getFiltered();
+    if (targets.length === 0) return;
 
-        let newStats = {}, newTargets = {};
-        Object.keys(state.stats).forEach(k => {
-            let ki = parseInt(k, 10);
-            if (ki > index) newStats[ki - 1] = state.stats[k];
-            else if (ki < index) newStats[ki] = state.stats[k];
-        });
-        Object.keys(state.targets).forEach(k => {
-            let ki = parseInt(k, 10);
-            if (ki > index) newTargets[ki - 1] = state.targets[k];
-            else if (ki < index) newTargets[ki] = state.targets[k];
-        });
+    const isFiltered = !!(state.searchKana || document.getElementById('free-search').value.trim());
+    const msg = isFiltered
+        ? `現在表示中の ${targets.length} 体のモンスターを一括削除しますか？\n(この操作は取り消せません)`
+        : `登録されている全 ${targets.length} 体のモンスターを一括削除しますか？\n(この操作は取り消せません)`;
 
-        state.stats = newStats;
-        state.targets = newTargets;
-        state.monsters.splice(index, 1);
-
+    if (confirm(msg)) {
+        const removedSet = new Set(targets.map(m => m.oid));
+        rebuildIndexedMapsAfterRemoval(removedSet);
         save();
         renderSettings();
         refresh();
@@ -1387,8 +1442,6 @@ function refresh() {
 
     if (cur) {
         document.getElementById('res-name').innerText = cur.name;
-        document.getElementById('res-ex').innerText = 'EX' + cur.ex;
-        document.getElementById('res-ex').style.visibility = "visible";
         renderResultElements(cur.elems);
 
         const currentCount = state.stats[state.curIdx] || 0;
@@ -1414,7 +1467,6 @@ function refresh() {
         killBtn.disabled = false;
     } else {
         document.getElementById('res-name').innerText = "ターゲット";
-        document.getElementById('res-ex').style.visibility = "hidden";
         document.getElementById('res-elem').style.visibility = "hidden";
         document.getElementById('res-count').style.visibility = "hidden";
 
@@ -1531,6 +1583,8 @@ function initApp() {
     document.getElementById('reset-search-btn').addEventListener('click', resetSearch);
     document.getElementById('select-all-on-btn').addEventListener('click', () => selectAll(true));
     document.getElementById('select-all-off-btn').addEventListener('click', () => selectAll(false));
+    document.getElementById('disable-completed-btn').addEventListener('click', disableCompletedFiltered);
+    document.getElementById('bulk-delete-btn').addEventListener('click', bulkDeleteFiltered);
     document.getElementById('bulk-target-input').addEventListener('input', function() { formatBulkTargetInput(this); });
     document.getElementById('bulk-target-apply-btn').addEventListener('click', setBulkTarget);
     document.getElementById('bulk-target-clear-btn').addEventListener('click', clearBulkTarget);
