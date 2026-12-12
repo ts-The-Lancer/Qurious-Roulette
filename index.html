@@ -1080,7 +1080,7 @@ function renderSettings() {
                     <button type="button" class="move-btn move-down-btn" ${m.oid === state.monsters.length - 1 || isFiltered ? 'disabled' : ''}>▼</button>
                 </div>
                 <input type="checkbox" class="enable-chk" ${m.enabled?'checked':''}>
-                <input type="text" class="input-text">
+                <input type="text" class="input-text" placeholder="モンスター名を入力">
                 <button type="button" class="delete-btn" title="削除">❌</button>
             </div>
 
@@ -1321,7 +1321,7 @@ function shiftIndexedMapsForInsertAtZero(obj) {
 
 function addNewItem() {
     state.monsters.unshift({
-        name: "新規モンスター",
+        name: "",
         elems: ["なし"],
         enabled: true
     });
@@ -1334,6 +1334,10 @@ function addNewItem() {
     renderSettings();
     const scrollBox = document.getElementById('edit-list-container');
     if (scrollBox) scrollBox.scrollTop = 0;
+    const firstNameInput = scrollBox && scrollBox.querySelector('.edit-row[data-index="0"] .input-text');
+    if (firstNameInput) {
+        requestAnimationFrame(() => firstNameInput.focus());
+    }
     refresh();
 }
 
