@@ -3,11 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>傀異ルーレット Ver. 1.18.6</title>
+    <title>モンハン何行く？ルーレット Ver. 2.0.0</title>
     <style>
         :root { --accent-color: #ff4757; --bg-dark: #1a1a1a; --panel-bg: #2d2d2d; }
-        
-        /* スマホでの横スクロール（はみ出し）を強制防止 */
+
         html, body {
             max-width: 100vw;
             overflow-x: hidden;
@@ -18,79 +17,315 @@
         }
 
         body {
-            font-family: sans-serif; display: flex; justify-content: center;
-            background-color: var(--bg-dark); color: #e0e0e0; margin: 0; padding: 10px;
+            font-family: sans-serif;
+            display: flex;
+            justify-content: center;
+            background-color: var(--bg-dark);
+            color: #e0e0e0;
+            margin: 0;
+            padding: 10px;
             min-height: 100vh;
+            transition: background-color 0.2s;
         }
+
         .container {
-            background: var(--panel-bg); padding: 15px; border-radius: 15px;
-            width: 100%; max-width: 900px; text-align: center;
-            border: 1px solid #444; display: flex; flex-direction: column; gap: 15px;
+            background: var(--panel-bg);
+            padding: 15px;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 900px;
+            text-align: center;
+            border: 1px solid #444;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
             overflow: hidden;
+            transition: background-color 0.2s;
         }
-        .header-area { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #444; padding-bottom: 10px; }
-        .header-area h1 { font-size: 1.2rem; margin: 0; }
+
+        .header-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #444;
+            padding-bottom: 10px;
+        }
+        .header-area h1 {
+            font-size: 1.2rem;
+            margin: 0;
+        }
 
         /* 歯車ボタン（枠付き） */
         .settings-toggle-btn {
-            background: #333; border: 1px solid #555; color: #ccc;
-            width: 36px; height: 36px; border-radius: 8px; cursor: pointer;
-            font-size: 1.1rem; display: flex; align-items: center; justify-content: center;
+            background: #333;
+            border: 1px solid #666;
+            color: #fff;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             transition: 0.2s;
+            flex-shrink: 0;
         }
-        .settings-toggle-btn:hover { background: #444; color: #fff; border-color: #777; }
-        .settings-toggle-btn:active { transform: scale(0.95); }
+        .settings-toggle-btn:hover {
+            background: #444;
+            border-color: #888;
+        }
+        .settings-toggle-btn:active {
+            transform: scale(0.95);
+        }
 
-        /* ルーレット用レイアウト */
-        .main-content { display: flex; flex-direction: column; gap: 15px; }
-        @media (min-width: 768px) { .main-content { flex-direction: row; } .left-panel { flex: 1.2; } .right-panel { flex: 0.8; } }
-        
-        #settings-panel { display: none; text-align: left; background: #333; padding: 12px; border-radius: 10px; border: 1px solid #555; margin-bottom: 15px; }
-        
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        @media (min-width: 768px) {
+            .main-content { flex-direction: row; }
+            .left-panel { flex: 1.2; }
+            .right-panel { flex: 0.8; }
+        }
+
+        #settings-panel {
+            display: none;
+            text-align: left;
+            background: #333;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #555;
+        }
+        #settings-panel.is-open {
+            display: block;
+        }
+
+        /* UIカラー設定エリア */
+        .theme-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .theme-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #2d2d2d;
+            padding: 6px 8px;
+            border-radius: 5px;
+            border: 1px solid #444;
+            font-size: 0.75rem;
+        }
+        .color-picker {
+            width: 34px;
+            height: 24px;
+            padding: 0;
+            border: 1px solid #666;
+            border-radius: 4px;
+            background: transparent;
+            cursor: pointer;
+        }
+        .color-swatch {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+            border: 1px solid #888;
+            vertical-align: middle;
+            margin-right: 4px;
+        }
+
         /* バックアップ＆プリセットエリア */
-        .preset-container { background: #222; border: 1px solid #555; padding: 10px; border-radius: 8px; margin-bottom: 10px; }
-        .preset-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; background: #2d2d2d; padding: 6px 8px; border-radius: 5px; margin-bottom: 5px; border: 1px solid #444; }
-        .preset-name { font-size: 0.8rem; color: #fff; font-weight: bold; flex-grow: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .preset-empty { font-size: 0.75rem; color: #777; font-style: italic; }
-        .preset-action-btn { font-size: 0.7rem; padding: 4px 6px; border: none; border-radius: 3px; cursor: pointer; color: white; transition: 0.2s; white-space: nowrap; }
+        .preset-container {
+            background: #222;
+            border: 1px solid #555;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        .preset-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            background: #2d2d2d;
+            padding: 6px 8px;
+            border-radius: 5px;
+            margin-bottom: 5px;
+            border: 1px solid #444;
+        }
+        .preset-name {
+            font-size: 0.8rem;
+            color: #fff;
+            font-weight: bold;
+            flex-grow: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .preset-empty {
+            font-size: 0.75rem;
+            color: #777;
+            font-style: italic;
+        }
+        .preset-action-btn {
+            font-size: 0.7rem;
+            padding: 4px 6px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            color: white;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
 
-        .search-container { background: #252525; padding: 10px; border-radius: 8px; border: 1px solid #444; margin-bottom: 10px; }
-        .search-label { font-size: 0.7rem; color: #888; margin-bottom: 5px; font-weight: bold; }
-        
-        .index-grid { display: grid; gap: 3px; margin-bottom: 8px; }
+        .search-container {
+            background: #252525;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #444;
+            margin-bottom: 10px;
+        }
+        .search-label {
+            font-size: 0.7rem;
+            color: #888;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .index-grid {
+            display: grid;
+            gap: 3px;
+            margin-bottom: 8px;
+        }
         .ex-grid { grid-template-columns: repeat(9, 1fr); }
         .kana-grid { grid-template-columns: repeat(5, 1fr); }
-        
-        .index-btn { background: #444; border: 1px solid #555; color: #ccc; font-size: 0.7rem; padding: 5px 0; border-radius: 4px; cursor: pointer; text-align: center; }
-        .index-btn.active { background: var(--accent-color); color: #fff; border-color: var(--accent-color); }
-        
-        .bulk-actions { display: flex; gap: 4px; margin-bottom: 10px; flex-wrap: wrap; align-items: center; background: #222; padding: 8px; border-radius: 6px; border: 1px solid #444; }
-        .bulk-btn { border: none; padding: 5px 8px; border-radius: 4px; cursor: pointer; font-size: 0.7rem; color: white; white-space: nowrap; }
 
-        .item-scroll { max-height: 420px; overflow-y: auto; background: #1a1a1a; padding: 8px; border-radius: 6px; border: 1px solid #444; margin-bottom: 10px; }
-        
-        /* 編集用行アイテム */
-        .edit-row { 
-            padding: 8px; border-bottom: 1px solid #2a2a2a; transition: background-color 0.2s; 
-            background: #222; border-radius: 6px; margin-bottom: 6px; border: 1px solid #333;
-            overflow: hidden; position: relative;
-            display: flex; flex-direction: column; gap: 6px;
+        .index-btn {
+            background: #444;
+            border: 1px solid #555;
+            color: #ccc;
+            font-size: 0.7rem;
+            padding: 5px 0;
+            border-radius: 4px;
+            cursor: pointer;
+            text-align: center;
         }
-        .edit-row.dragging { opacity: 0.4; background: #444; border: 1px dashed var(--accent-color); }
-        .edit-row.disabled { opacity: 0.5; }
-        
-        .drag-handle { cursor: grab; color: #888; font-size: 1.1rem; padding: 0 4px; user-select: none; touch-action: none; display: inline-block; }
-        .drag-handle:active { cursor: grabbing; color: var(--accent-color); }
-        
-        .move-btn { background: #333; border: 1px solid #555; color: #ccc; font-size: 0.6rem; padding: 2px 4px; border-radius: 3px; cursor: pointer; }
+        .index-btn.active {
+            background: var(--accent-color);
+            color: #fff;
+            border-color: var(--accent-color);
+        }
+
+        .bulk-actions {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            background: #222;
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #444;
+        }
+        .bulk-btn {
+            border: none;
+            padding: 5px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.7rem;
+            color: white;
+            white-space: nowrap;
+        }
+
+        .item-scroll {
+            max-height: 420px;
+            overflow-y: auto;
+            background: #1a1a1a;
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #444;
+            margin-bottom: 10px;
+        }
+
+        /* 編集用行アイテム */
+        .edit-row {
+            padding: 8px;
+            transition: background-color 0.2s;
+            background: #222;
+            border-radius: 6px;
+            margin-bottom: 6px;
+            border: 1px solid #333;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .edit-row.dragging {
+            opacity: 0.4;
+            background: #444;
+            border: 1px dashed var(--accent-color);
+        }
+        .edit-row.disabled {
+            opacity: 0.5;
+        }
+
+        .drag-handle {
+            cursor: grab;
+            color: #888;
+            font-size: 1.1rem;
+            padding: 0 4px;
+            user-select: none;
+            touch-action: none;
+            display: inline-block;
+        }
+        .drag-handle:active {
+            cursor: grabbing;
+            color: var(--accent-color);
+        }
+
+        .move-btn {
+            background: #333;
+            border: 1px solid #555;
+            color: #ccc;
+            font-size: 0.6rem;
+            padding: 2px 4px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
         .move-btn:hover { background: #555; color: #fff; }
         .move-btn:disabled { opacity: 0.3; cursor: not-allowed; }
 
-        .input-text { background: transparent; border: none; border-bottom: 1px solid #444; color: #fff; padding: 2px 4px; flex-grow: 1; font-size: 0.85rem; min-width: 0; }
-        
-        /* 属性ボタン共通スタイル（未選択時） */
-        .elem-btn { background: #333; border: 1px solid #555; color: #888; font-size: 0.6rem; padding: 2px 4px; border-radius: 3px; cursor: pointer; flex: 1; text-align: center; min-width: 0; transition: 0.15s; }
-        
+        .input-text {
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid #444;
+            color: #fff;
+            padding: 2px 4px;
+            flex-grow: 1;
+            font-size: 0.85rem;
+            min-width: 0;
+        }
+
+        /* 属性ボタン共通スタイル */
+        .elem-btn {
+            background: #333;
+            border: 1px solid #555;
+            color: #888;
+            font-size: 0.6rem;
+            padding: 2px 4px;
+            border-radius: 3px;
+            cursor: pointer;
+            flex: 1;
+            text-align: center;
+            min-width: 0;
+            transition: 0.15s;
+        }
+
         /* 属性ごとの選択時カラー */
         .elem-btn.active[data-elem="火"] { background: #e74c3c; color: white; border-color: #c0392b; font-weight: bold; }
         .elem-btn.active[data-elem="水"] { background: #3498db; color: white; border-color: #2980b9; font-weight: bold; }
@@ -99,34 +334,114 @@
         .elem-btn.active[data-elem="龍"] { background: #ff4757; color: white; border-color: #e84118; font-weight: bold; }
         .elem-btn.active[data-elem="毒"] { background: #9b59b6; color: white; border-color: #8e44ad; font-weight: bold; }
         .elem-btn.active[data-elem="爆破"] { background: #e67e22; color: white; border-color: #d35400; font-weight: bold; }
-        .elem-btn.active[data-elem="麻痺"] { background: #f39c12; color: #1a1a1a; border-color: #d68910; font-weight: bold; }
-        .elem-btn.active[data-elem="睡眠"] { background: #34495e; color: white; border-color: #2c3e50; font-weight: bold; }
+        .elem-btn.active[data-elem="麻痺"] { background: #ecf0f1; color: #1a1a1a; border-color: #bdc3c7; font-weight: bold; }
+        .elem-btn.active[data-elem="睡眠"] { background: #ecf0f1; color: #1a1a1a; border-color: #bdc3c7; font-weight: bold; }
         .elem-btn.active[data-elem="なし"] { background: #ecf0f1; color: #1a1a1a; border-color: #bdc3c7; font-weight: bold; }
 
-        .delete-btn { background: none; border: none; color: #e74c3c; cursor: pointer; font-size: 0.85rem; padding: 0 3px; transition: 0.2s; margin-left: auto; }
-
-        .plus-one-btn { background: #2ecc71; border: none; color: #fff; font-size: 0.65rem; font-weight: bold; padding: 2px 5px; border-radius: 3px; cursor: pointer; margin-right: 4px; }
-        .plus-one-btn:active { transform: scale(0.95); }
-
-        .main-btn { background-color: var(--accent-color); border: none; height: 50px; border-radius: 10px; cursor: pointer; width: 100%; color: white; font-size: 1rem; font-weight: bold; margin-top: 10px; box-shadow: 0 4px 0 #b3323d; }
-        .main-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #b3323d; }
-        
-        /* 討伐ボタン */
-        .kill-btn { background-color: #2ecc71; border: none; height: 45px; border-radius: 10px; cursor: pointer; width: 100%; color: white; font-size: 0.95rem; font-weight: bold; margin-top: 10px; box-shadow: 0 4px 0 #27ae60; transition: 0.1s; }
-        .kill-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #27ae60; }
-        .kill-btn:disabled { background-color: #555; box-shadow: none; cursor: not-allowed; opacity: 0.6; }
-
-        .stats-info { font-size: 0.8rem; color: #aaa; margin: 10px 0; line-height: 1.5; }
-        .stats-highlight { color: var(--accent-color); font-weight: bold; }
-
-        /* 数値入力UI (type="text" + inputmode="numeric" に最適化) */
-        .number-input { 
-            width: 38px; background: #1a1a1a; border: 1px solid #555; color: #fff; text-align: center; padding: 2px; border-radius: 4px; font-size: 0.75rem;
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #e74c3c;
+            cursor: pointer;
+            font-size: 0.85rem;
+            padding: 0 3px;
+            transition: 0.2s;
+            margin-left: auto;
         }
 
-        /* プログレスバー */
-        .progress-bar-bg { width: 100%; background: #444; height: 5px; border-radius: 3px; overflow: hidden; margin-top: 3px; }
-        .progress-bar-fill { height: 100%; background: #2ecc71; width: 0%; transition: width 0.3s; }
+        .plus-one-btn {
+            background: #2ecc71;
+            border: none;
+            color: #fff;
+            font-size: 0.65rem;
+            font-weight: bold;
+            padding: 2px 5px;
+            border-radius: 3px;
+            cursor: pointer;
+            margin-right: 4px;
+        }
+        .plus-one-btn:active { transform: scale(0.95); }
+
+        .main-btn {
+            background-color: var(--accent-color);
+            border: none;
+            height: 50px;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            color: white;
+            font-size: 1rem;
+            font-weight: bold;
+            margin-top: 10px;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45);
+            transition: background-color 0.2s, transform 0.1s;
+        }
+        .main-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+        }
+
+        .kill-btn {
+            background-color: #2ecc71;
+            border: none;
+            height: 45px;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            color: white;
+            font-size: 0.95rem;
+            font-weight: bold;
+            margin-top: 10px;
+            box-shadow: 0 4px 0 #27ae60;
+            transition: 0.1s;
+        }
+        .kill-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #27ae60;
+        }
+        .kill-btn:disabled {
+            background-color: #555;
+            box-shadow: none;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .stats-info {
+            font-size: 0.8rem;
+            color: #aaa;
+            margin: 10px 0;
+            line-height: 1.5;
+        }
+        .stats-highlight {
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+
+        .number-input {
+            width: 38px;
+            background: #1a1a1a;
+            border: 1px solid #555;
+            color: #fff;
+            text-align: center;
+            padding: 2px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            background: #444;
+            height: 5px;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 3px;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: #2ecc71;
+            width: 0%;
+            transition: width 0.3s;
+        }
     </style>
 </head>
 <body>
@@ -134,21 +449,42 @@
 <div class="container">
     <div class="header-area">
         <div style="width:36px"></div>
-        <h1>傀異ルーレット Ver. 1.18.6</h1>
-        <button class="settings-toggle-btn" onclick="toggleSettings()" title="設定">⚙️</button>
+        <h1>モンハン何行く？ルーレット Ver. 2.0.0</h1>
+        <button type="button" id="settings-toggle-btn" class="settings-toggle-btn" title="設定">⚙️</button>
     </div>
 
     <!-- 設定パネル -->
     <div id="settings-panel">
+        <!-- UIカラー設定エリア -->
+        <div class="preset-container" style="border-color: var(--accent-color);">
+            <div class="search-label" style="margin-bottom:6px; color:var(--accent-color);">🎨 UIカラー設定</div>
+            <div class="theme-grid">
+                <label class="theme-item">
+                    <span>アクセント</span>
+                    <input type="color" id="color-accent" class="color-picker" value="#ff4757">
+                </label>
+                <label class="theme-item">
+                    <span>背景色</span>
+                    <input type="color" id="color-bg" class="color-picker" value="#1a1a1a">
+                </label>
+                <label class="theme-item">
+                    <span>パネル色</span>
+                    <input type="color" id="color-panel" class="color-picker" value="#2d2d2d">
+                </label>
+            </div>
+            <div class="search-label" style="margin-bottom:4px;">💾 マイカラープリセット (最大3つ)</div>
+            <div id="color-presets-list-area"></div>
+        </div>
+
         <!-- ファイルバックアップ＆復元機能 -->
         <div class="preset-container" style="border-color: #2ecc71;">
             <div class="search-label" style="margin-bottom:6px; color:#2ecc71;">📦 外部保存・復元 (閲覧履歴消去対策)</div>
             <div style="display:flex; gap:6px;">
-                <button class="bulk-btn" style="background:#2ecc71; flex:1;" onclick="exportData()">💾 設定をファイルに保存</button>
-                <button class="bulk-btn" style="background:#3498db; flex:1;" onclick="document.getElementById('import-file-input').click()">📁 ファイルから復元</button>
-                <input type="file" id="import-file-input" accept=".json" style="display:none;" onchange="importData(event)">
+                <button type="button" id="export-btn" class="bulk-btn" style="background:#2ecc71; flex:1;">💾 設定をファイルに保存</button>
+                <button type="button" id="import-trigger-btn" class="bulk-btn" style="background:#3498db; flex:1;">📁 ファイルから復元</button>
+                <input type="file" id="import-file-input" accept=".json" style="display:none;">
             </div>
-            <div style="font-size:0.65rem; color:#aaa; margin-top:4px;">※Chromeの履歴を消去する前に「保存」しておくと、消去後も「復元」で元の状態に戻せます。</div>
+            <div style="font-size:0.65rem; color:#aaa; margin-top:4px;">※ブラウザの履歴を消去する前に「保存」しておくと、消去後も「復元」で元の状態に戻せます。</div>
         </div>
 
         <!-- プリセット管理エリア -->
@@ -160,40 +496,40 @@
         <div class="search-container">
             <div class="search-label">① EXレベル選択 (一括操作の対象)</div>
             <div class="index-grid ex-grid" id="ex-index"></div>
-            
+
             <div class="search-label">② 頭文字検索 (絞り込み)</div>
             <div class="index-grid kana-grid" id="kana-index"></div>
 
             <div style="display:flex; gap:5px;">
-                <input type="text" id="free-search" style="background:#1a1a1a; border:1px solid #555; color:#fff; padding:6px; border-radius:4px; flex-grow:1; font-size:0.8rem; min-width:0;" placeholder="名前で検索..." oninput="renderSettings()">
-                <button onclick="resetSearch()" style="background:#555; border:none; color:white; padding:0 8px; border-radius:4px; cursor:pointer; font-size:0.75rem; shrink:0;">解除</button>
+                <input type="text" id="free-search" style="background:#1a1a1a; border:1px solid #555; color:#fff; padding:6px; border-radius:4px; flex-grow:1; font-size:0.8rem; min-width:0;" placeholder="名前で検索...">
+                <button type="button" id="reset-search-btn" style="background:#555; border:none; color:white; padding:0 8px; border-radius:4px; cursor:pointer; font-size:0.75rem; flex-shrink:0;">解除</button>
             </div>
         </div>
 
-        <!-- 一括操作エリア（有効無効＆目標設定を一括管理） -->
+        <!-- 一括操作エリア -->
         <div class="bulk-actions">
             <div style="width:100%; font-size:0.65rem; color:#888; margin-bottom:2px;">一括操作 (表示中のモンスター対象):</div>
-            <button onclick="selectAll(true)" class="bulk-btn" style="background:#2ecc71;">全て有効</button>
-            <button onclick="selectAll(false)" class="bulk-btn" style="background:#e74c3c;">全て無効</button>
-            <button onclick="bulkEx(true)" class="bulk-btn" style="background:#3498db;" id="btn-ex-on">全EX有効</button>
-            <button onclick="bulkEx(false)" class="bulk-btn" style="background:#e67e22;" id="btn-ex-off">全EX無効</button>
+            <button type="button" id="select-all-on-btn" class="bulk-btn" style="background:#2ecc71;">全て有効</button>
+            <button type="button" id="select-all-off-btn" class="bulk-btn" style="background:#e74c3c;">全て無効</button>
+            <button type="button" id="btn-ex-on" class="bulk-btn" style="background:#3498db;">全EX有効</button>
+            <button type="button" id="btn-ex-off" class="bulk-btn" style="background:#e67e22;">全EX無効</button>
 
             <div style="width:100%; border-top:1px dashed #444; margin:4px 0;"></div>
-            
+
             <div style="display:flex; align-items:center; gap:4px; width:100%; flex-wrap:wrap;">
                 <span style="font-size:0.7rem; color:#ccc;">目標一括:</span>
-                <input type="text" inputmode="numeric" pattern="[0-9]*" id="bulk-target-input" class="number-input" value="0" oninput="formatBulkTargetInput(this)">
+                <input type="text" inputmode="numeric" pattern="[0-9]*" id="bulk-target-input" class="number-input" value="0">
                 <span style="font-size:0.7rem; color:#888;">体</span>
-                <button class="bulk-btn" style="background:#3498db;" onclick="setBulkTarget()">目標一律適用</button>
-                <button class="bulk-btn" style="background:#e74c3c;" onclick="clearBulkTarget()">目標全0クリア</button>
-                <button onclick="addNewItem()" class="bulk-btn" style="background:#444; margin-left:auto;">＋新規追加</button>
+                <button type="button" id="bulk-target-apply-btn" class="bulk-btn" style="background:#3498db;">目標一律適用</button>
+                <button type="button" id="bulk-target-clear-btn" class="bulk-btn" style="background:#e74c3c;">目標全0クリア</button>
+                <button type="button" id="add-new-item-btn" class="bulk-btn" style="background:#444; margin-left:auto;">＋新規追加</button>
             </div>
         </div>
-        
+
         <!-- モンスター編集＆目標・討伐数設定リスト -->
         <div id="edit-list-container" class="item-scroll"></div>
 
-        <button class="main-btn" style="height:38px; font-size:0.85rem;" onclick="toggleSettings()">保存して戻る</button>
+        <button type="button" id="save-close-settings-btn" class="main-btn" style="height:38px; font-size:0.85rem;">保存して戻る</button>
     </div>
 
     <!-- ルーレットメインコンテンツ -->
@@ -202,26 +538,24 @@
             <div style="background:#1e1e1e; border:1px solid #444; border-radius:10px; padding:15px 8px; min-height:200px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:6px;">
                 <div id="res-ex" style="background:#444; color:#fff; font-size:0.7rem; padding:2px 8px; border-radius:4px; visibility:hidden;">EX-</div>
                 <div id="res-name" style="font-size:1.6rem; font-weight:bold; color:#fff; word-break:break-all;">ターゲット</div>
-                
                 <div id="res-count" style="font-size:1rem; font-weight:bold; color:#2ecc71; visibility:hidden;">現在 0/0体</div>
-                
                 <div id="res-elem" style="font-size:0.8rem; color:var(--accent-color); border:1px solid var(--accent-color); padding:2px 10px; border-radius:20px; visibility:hidden;">-</div>
             </div>
-            
+
             <div class="stats-info">
                 合計討伐回数: <span id="total-count" class="stats-highlight">0</span> 回<br>
                 有効: <span id="active-count" class="stats-highlight">0</span> / <span id="total-monsters">0</span>
             </div>
-            
-            <button class="kill-btn" id="kill-action-btn" onclick="addKillCount()" disabled>討伐完了 (+1)</button>
-            <button class="main-btn" onclick="draw()">ルーレットを回す</button>
+
+            <button type="button" class="kill-btn" id="kill-action-btn" disabled>討伐完了 (+1)</button>
+            <button type="button" class="main-btn" id="draw-btn">ルーレットを回す</button>
         </div>
-        
+
         <div class="right-panel">
             <div style="background:#252525; padding:12px; border-radius:10px; border:1px solid #444; height:100%;">
                 <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--accent-color); padding-bottom:5px; font-size:0.85rem;">
                     <b>討伐記録 & 目標進捗</b>
-                    <button style="font-size:0.65rem; background:#444; color:#ccc; border:none; padding:2px 5px; cursor:pointer;" onclick="resetStatsOnly()">リセット</button>
+                    <button type="button" id="reset-stats-btn" style="font-size:0.65rem; background:#444; color:#ccc; border:none; padding:2px 5px; cursor:pointer;">リセット</button>
                 </div>
                 <ul id="history-list" style="overflow-y:auto; list-style:none; padding:0; margin:8px 0 0 0; max-height:350px; text-align:left;"></ul>
             </div>
@@ -232,38 +566,182 @@
 <script>
 const elementsList = ["火", "水", "雷", "氷", "龍", "毒", "麻痺", "睡眠", "爆破", "なし"];
 const kanaGroups = [
-    {label:"ア", res:/^[ア-オ]/}, {label:"カ", res:/^[カ-コガ-ゴ]/}, {label:"サ", res:/^[サ-ソザ-ゾ]/}, 
-    {label:"タ", res:/^[タ-トダ-ド]/}, {label:"ナ", res:/^[ナ-ノ]/}, {label:"ハ", res:/^[ハ-ホバ-ボパ-ポ]/}, 
+    {label:"ア", res:/^[ア-オ]/}, {label:"カ", res:/^[カ-コガ-ゴ]/}, {label:"サ", res:/^[サ-ソザ-ゾ]/},
+    {label:"タ", res:/^[タ-トダ-ド]/}, {label:"ナ", res:/^[ナ-ノ]/}, {label:"ハ", res:/^[ハ-ホバ-ボパ-ポ]/},
     {label:"マ", res:/^[マ-モ]/}, {label:"ヤ", res:/^[ヤ-ヨ]/}, {label:"ラ", res:/^[ラ-ロ]/}, {label:"ワ", res:/^[ワ]/}
 ];
 const defaultData = [
     {ex:"1", name:"オサイズチ", elems:["雷"], enabled:true}, {ex:"1", name:"ドスバギィ", elems:["火"], enabled:true}, {ex:"1", name:"クルルヤック", elems:["水"], enabled:true}, {ex:"1", name:"ドスフロギィ", elems:["氷"], enabled:true}, {ex:"1", name:"アオアシラ", elems:["火"], enabled:true}, {ex:"1", name:"ウルクスス", elems:["火"], enabled:true}, {ex:"1", name:"ラングロトラ", elems:["水"], enabled:true}, {ex:"2", name:"アケノシルム", elems:["水"], enabled:true}, {ex:"2", name:"ロアルドロス", elems:["火"], enabled:true}, {ex:"2", name:"ボルボロス", elems:["火"], enabled:true}, {ex:"2", name:"ダイミョウザザミ", elems:["雷"], enabled:true}, {ex:"2", name:"フルフル", elems:["火"], enabled:true}, {ex:"2", name:"ヨツミワドウ", elems:["雷"], enabled:true}, {ex:"2", name:"ビシュテンゴ", elems:["氷"], enabled:true}, {ex:"3", name:"ビシュテンゴ亜種", elems:["水"], enabled:true}, {ex:"3", name:"プケプケ", elems:["雷"], enabled:true}, {ex:"3", name:"ジュラトドス", elems:["爆破"], enabled:true}, {ex:"2", name:"バサルモス", elems:["龍"], enabled:true}, {ex:"3", name:"イソネミクニ", elems:["雷"], enabled:true}, {ex:"4", name:"イソネミクニ亜種", elems:["火"], enabled:true}, {ex:"3", name:"リオレイア", elems:["龍"], enabled:true}, {ex:"7", name:"リオレイア希少種", elems:["雷"], enabled:true}, {ex:"4", name:"ベリオロス", elems:["火"], enabled:true}, {ex:"3", name:"トビカガチ", elems:["水"], enabled:true}, {ex:"4", name:"マガイマガド", elems:["水"], enabled:true}, {ex:"7", name:"マガイマガド(怨嗟)", elems:["水"], enabled:true}, {ex:"3", name:"アンジャナフ", elems:["水"], enabled:true}, {ex:"4", name:"ナルガクルガ", elems:["雷"], enabled:true}, {ex:"5", name:"タマミツネ", elems:["雷"], enabled:true}, {ex:"4", name:"ゴシャハギ", elems:["火"], enabled:true}, {ex:"4", name:"ガランゴルム", elems:["雷"], enabled:true}, {ex:"3", name:"ショウグンギザミ", elems:["雷"], enabled:true}, {ex:"5", name:"リオレウス", elems:["龍"], enabled:true}, {ex:"7", name:"リオレウス希少種", elems:["水"], enabled:true}, {ex:"4", name:"オロミドロ", elems:["火"], enabled:true}, {ex:"5", name:"オロミドロ亜種", elems:["水"], enabled:true}, {ex:"5", name:"ジンオウガ", elems:["氷"], enabled:true}, {ex:"5", name:"ルナガロン", elems:["火"], enabled:true}, {ex:"5", name:"ライゼクス", elems:["爆破"], enabled:true}, {ex:"6", name:"エスピナス", elems:["氷"], enabled:true}, {ex:"7", name:"エスピナス亜種", elems:["水"], enabled:true}, {ex:"6", name:"ゴア・マガラ", elems:["火"], enabled:true}, {ex:"8", name:"ゴア・マガラ(混沌)", elems:["龍"], enabled:true}, {ex:"5", name:"セルレギオス", elems:["雷"], enabled:true}, {ex:"5", name:"ティガレックス", elems:["雷"], enabled:true}, {ex:"5", name:"ディアブロス", elems:["氷"], enabled:true}, {ex:"4", name:"ヤツカダキ", elems:["氷"], enabled:true}, {ex:"6", name:"ヤツカダキ亜種", elems:["水"], enabled:true}, {ex:"8", name:"クシャルダオラ", elems:["雷"], enabled:true}, {ex:"8", name:"オオナズチ", elems:["火"], enabled:true}, {ex:"8", name:"テオ・テスカトル", elems:["水"], enabled:true}, {ex:"9", name:"シャガルマガラ", elems:["龍"], enabled:true}, {ex:"6", name:"ラージャン", elems:["氷"], enabled:true}, {ex:"7", name:"ラージャン(激昂)", elems:["氷"], enabled:true}, {ex:"6", name:"バゼルギウス", elems:["雷"], enabled:true}, {ex:"7", name:"バゼルギウス(紅蓮)", elems:["氷"], enabled:true}, {ex:"9", name:"バルファルク", elems:["爆破"], enabled:true}
 ];
 
-// プリセット初期値を3枠に調整
-let rawPresets = JSON.parse(localStorage.getItem('MHR_V17_PRESETS'));
-let initialPresets = [null, null, null];
-if (Array.isArray(rawPresets)) {
-    for (let i = 0; i < 3; i++) {
-        if (rawPresets[i] !== undefined) initialPresets[i] = rawPresets[i];
+const defaultTheme = { accent: "#ff4757", bg: "#1a1a1a", panel: "#2d2d2d" };
+
+let memoryStorage = {};
+
+function safeGetStorage(key, fallback) {
+    try {
+        const raw = window.localStorage.getItem(key);
+        if (raw !== null) return JSON.parse(raw);
+    } catch (e) {}
+    if (Object.prototype.hasOwnProperty.call(memoryStorage, key)) {
+        return JSON.parse(JSON.stringify(memoryStorage[key]));
     }
+    return fallback;
+}
+
+function safeSetStorage(key, value) {
+    try {
+        memoryStorage[key] = JSON.parse(JSON.stringify(value));
+    } catch (e) {}
+    try {
+        window.localStorage.setItem(key, JSON.stringify(value));
+    } catch (e) {}
+}
+
+function normalizeThreeSlots(raw) {
+    const slots = [null, null, null];
+    if (Array.isArray(raw)) {
+        for (let i = 0; i < 3; i++) {
+            if (raw[i] !== undefined) slots[i] = raw[i];
+        }
+    }
+    return slots;
 }
 
 let state = {
-    monsters: JSON.parse(localStorage.getItem('MHR_V15_DATA')) || defaultData,
-    stats: JSON.parse(localStorage.getItem('MHR_V15_STATS')) || {},
-    targets: JSON.parse(localStorage.getItem('MHR_V18_TARGETS')) || {},
-    presets: initialPresets,
+    monsters: safeGetStorage('MHR_V15_DATA', defaultData),
+    stats: safeGetStorage('MHR_V15_STATS', {}),
+    targets: safeGetStorage('MHR_V18_TARGETS', {}),
+    theme: Object.assign({}, defaultTheme, safeGetStorage('MHR_V200_THEME', {})),
+    colorPresets: normalizeThreeSlots(safeGetStorage('MHR_V200_COLOR_PRESETS', null)),
+    presets: normalizeThreeSlots(safeGetStorage('MHR_V17_PRESETS', null)),
     curIdx: null,
-    lastIdx: null, 
+    lastIdx: null,
     searchLevel: null,
     searchKana: null
 };
 
-/* 数値入力欄でカーソルを強制的に一番右（末尾）に移動する処理 */
+function applyTheme(themeObj) {
+    const t = Object.assign({}, defaultTheme, themeObj || {});
+    state.theme = t;
+    const root = document.documentElement;
+    root.style.setProperty('--accent-color', t.accent);
+    root.style.setProperty('--bg-dark', t.bg);
+    root.style.setProperty('--panel-bg', t.panel);
+
+    const accentInput = document.getElementById('color-accent');
+    const bgInput = document.getElementById('color-bg');
+    const panelInput = document.getElementById('color-panel');
+    if (accentInput) accentInput.value = t.accent;
+    if (bgInput) bgInput.value = t.bg;
+    if (panelInput) panelInput.value = t.panel;
+}
+
+function renderColorPresets() {
+    const area = document.getElementById('color-presets-list-area');
+    if (!area) return;
+    area.innerHTML = "";
+
+    state.colorPresets.forEach((p, i) => {
+        const row = document.createElement('div');
+        row.className = 'preset-row';
+
+        if (p && p.colors) {
+            const nameEl = document.createElement('div');
+            nameEl.className = 'preset-name';
+            nameEl.innerHTML = `
+                <span class="color-swatch" style="background:${escapeHtml(p.colors.accent)};"></span>
+                <span class="color-swatch" style="background:${escapeHtml(p.colors.bg)};"></span>
+                <span class="color-swatch" style="background:${escapeHtml(p.colors.panel)};"></span>
+                スロット${i+1}: ${escapeHtml(p.name)}
+            `;
+
+            const btnsEl = document.createElement('div');
+            btnsEl.style.cssText = 'display:flex; gap:3px;';
+
+            const loadBtn = document.createElement('button');
+            loadBtn.type = 'button';
+            loadBtn.className = 'preset-action-btn';
+            loadBtn.style.background = '#2ecc71';
+            loadBtn.textContent = '読込';
+            loadBtn.addEventListener('click', () => loadColorPreset(i));
+
+            const overBtn = document.createElement('button');
+            overBtn.type = 'button';
+            overBtn.className = 'preset-action-btn';
+            overBtn.style.background = '#e67e22';
+            overBtn.textContent = '上書';
+            overBtn.addEventListener('click', () => saveColorPreset(i, true));
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'preset-action-btn';
+            delBtn.style.cssText = 'background:#e74c3c; padding:4px 6px;';
+            delBtn.textContent = '❌';
+            delBtn.addEventListener('click', () => deleteColorPreset(i));
+
+            btnsEl.appendChild(loadBtn);
+            btnsEl.appendChild(overBtn);
+            btnsEl.appendChild(delBtn);
+            row.appendChild(nameEl);
+            row.appendChild(btnsEl);
+        } else {
+            const emptyEl = document.createElement('div');
+            emptyEl.className = 'preset-name preset-empty';
+            emptyEl.textContent = `スロット${i+1}: 未登録`;
+
+            const saveBtn = document.createElement('button');
+            saveBtn.type = 'button';
+            saveBtn.className = 'preset-action-btn';
+            saveBtn.style.background = '#3498db';
+            saveBtn.textContent = '保存';
+            saveBtn.addEventListener('click', () => saveColorPreset(i, false));
+
+            row.appendChild(emptyEl);
+            row.appendChild(saveBtn);
+        }
+        area.appendChild(row);
+    });
+}
+
+function saveColorPreset(slotIdx, isOverwrite) {
+    let pName = "マイカラー";
+    if (isOverwrite) {
+        if (!confirm(`カラースロット${slotIdx+1} を現在の色で上書きしますか？`)) return;
+        pName = state.colorPresets[slotIdx].name;
+    } else {
+        const input = prompt(`カラースロット${slotIdx+1} の名前を入力してください:`, `カラーセット ${slotIdx+1}`);
+        if (input === null) return;
+        if (input.trim() !== "") pName = input.trim();
+    }
+
+    state.colorPresets[slotIdx] = {
+        name: pName,
+        colors: Object.assign({}, defaultTheme, state.theme)
+    };
+
+    save();
+    renderColorPresets();
+}
+
+function loadColorPreset(slotIdx) {
+    const p = state.colorPresets[slotIdx];
+    if (!p || !p.colors) return;
+    applyTheme(p.colors);
+    save();
+}
+
+function deleteColorPreset(slotIdx) {
+    if (confirm(`カラースロット${slotIdx+1} を削除しますか？`)) {
+        state.colorPresets[slotIdx] = null;
+        save();
+        renderColorPresets();
+    }
+}
+
 function moveCursorToEnd(el) {
     requestAnimationFrame(() => {
-        if (el.setSelectionRange) {
+        if (el && el.setSelectionRange) {
             const len = el.value.length;
             el.setSelectionRange(len, len);
         }
@@ -277,10 +755,12 @@ function attachCursorEndEvents(element) {
 }
 
 function save() {
-    localStorage.setItem('MHR_V15_DATA', JSON.stringify(state.monsters));
-    localStorage.setItem('MHR_V15_STATS', JSON.stringify(state.stats));
-    localStorage.setItem('MHR_V18_TARGETS', JSON.stringify(state.targets));
-    localStorage.setItem('MHR_V17_PRESETS', JSON.stringify(state.presets));
+    safeSetStorage('MHR_V15_DATA', state.monsters);
+    safeSetStorage('MHR_V15_STATS', state.stats);
+    safeSetStorage('MHR_V18_TARGETS', state.targets);
+    safeSetStorage('MHR_V200_THEME', state.theme);
+    safeSetStorage('MHR_V200_COLOR_PRESETS', state.colorPresets);
+    safeSetStorage('MHR_V17_PRESETS', state.presets);
 }
 
 function exportData() {
@@ -288,8 +768,10 @@ function exportData() {
         monsters: state.monsters,
         stats: state.stats,
         targets: state.targets,
+        theme: state.theme,
+        colorPresets: state.colorPresets,
         presets: state.presets,
-        version: "1.18.6"
+        version: "2.0.0"
     };
     const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backupObj, null, 2));
     const a = document.createElement('a');
@@ -301,34 +783,28 @@ function exportData() {
 }
 
 function importData(event) {
-    const file = event.target.files[0];
+    const file = event.target.files && event.target.files[0];
     if (!file) return;
 
     const reader = new FileReader();
     reader.onload = function(e) {
         try {
             const data = JSON.parse(e.target.result);
-            if (!data.monsters) throw new Error("無効なファイルフォーマットです");
+            if (!data || !Array.isArray(data.monsters)) throw new Error("無効なファイルフォーマットです");
 
             if (confirm("バックアップファイルからデータを復元しますか？\n（現在の設定・記録は上書きされます）")) {
-                state.monsters = data.monsters || defaultData;
+                state.monsters = data.monsters;
                 state.stats = data.stats || {};
                 state.targets = data.targets || {};
-                
-                let importedPresets = [null, null, null];
-                if (Array.isArray(data.presets)) {
-                    for (let i = 0; i < 3; i++) {
-                        if (data.presets[i] !== undefined) importedPresets[i] = data.presets[i];
-                    }
-                }
-                state.presets = importedPresets;
-                
+                if (data.theme) applyTheme(data.theme);
+                state.colorPresets = normalizeThreeSlots(data.colorPresets);
+                state.presets = normalizeThreeSlots(data.presets);
                 state.curIdx = null;
                 state.lastIdx = null;
 
                 save();
-
                 renderSettings();
+                renderColorPresets();
                 renderPresets();
                 refresh();
                 alert("設定の復元が完了しました！");
@@ -343,29 +819,70 @@ function importData(event) {
 
 function renderPresets() {
     const area = document.getElementById('presets-list-area');
+    if (!area) return;
     area.innerHTML = "";
-    
+
     state.presets.forEach((p, i) => {
         const row = document.createElement('div');
         row.className = 'preset-row';
-        
-        if (p) {
-            row.innerHTML = `
-                <div class="preset-name">スロット${i+1}: ${p.name} <small style="color:#888; font-weight:normal;">(${p.data.filter(m=>m.enabled).length}体有効)</small></div>
-                <div style="display:flex; gap:3px;">
-                    <button class="preset-action-btn" style="background:#2ecc71;" onclick="loadPreset(${i})">読込</button>
-                    <button class="preset-action-btn" style="background:#e67e22;" onclick="savePreset(${i}, true)">上書</button>
-                    <button class="preset-action-btn" style="background:#e74c3c; padding:4px 6px;" onclick="deletePreset(${i})">❌</button>
-                </div>
-            `;
+
+        if (p && Array.isArray(p.data)) {
+            const nameEl = document.createElement('div');
+            nameEl.className = 'preset-name';
+            nameEl.innerHTML = `スロット${i+1}: ${escapeHtml(p.name)} <small style="color:#888; font-weight:normal;">(${p.data.filter(m=>m.enabled).length}体有効)</small>`;
+
+            const btnsEl = document.createElement('div');
+            btnsEl.style.cssText = 'display:flex; gap:3px;';
+
+            const loadBtn = document.createElement('button');
+            loadBtn.type = 'button';
+            loadBtn.className = 'preset-action-btn';
+            loadBtn.style.background = '#2ecc71';
+            loadBtn.textContent = '読込';
+            loadBtn.addEventListener('click', () => loadPreset(i));
+
+            const overBtn = document.createElement('button');
+            overBtn.type = 'button';
+            overBtn.className = 'preset-action-btn';
+            overBtn.style.background = '#e67e22';
+            overBtn.textContent = '上書';
+            overBtn.addEventListener('click', () => savePreset(i, true));
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'preset-action-btn';
+            delBtn.style.cssText = 'background:#e74c3c; padding:4px 6px;';
+            delBtn.textContent = '❌';
+            delBtn.addEventListener('click', () => deletePreset(i));
+
+            btnsEl.appendChild(loadBtn);
+            btnsEl.appendChild(overBtn);
+            btnsEl.appendChild(delBtn);
+            row.appendChild(nameEl);
+            row.appendChild(btnsEl);
         } else {
-            row.innerHTML = `
-                <div class="preset-name preset-empty">スロット${i+1}: 未登録</div>
-                <button class="preset-action-btn" style="background:#3498db;" onclick="savePreset(${i}, false)">保存</button>
-            `;
+            const emptyEl = document.createElement('div');
+            emptyEl.className = 'preset-name preset-empty';
+            emptyEl.textContent = `スロット${i+1}: 未登録`;
+
+            const saveBtn = document.createElement('button');
+            saveBtn.type = 'button';
+            saveBtn.className = 'preset-action-btn';
+            saveBtn.style.background = '#3498db';
+            saveBtn.textContent = '保存';
+            saveBtn.addEventListener('click', () => savePreset(i, false));
+
+            row.appendChild(emptyEl);
+            row.appendChild(saveBtn);
         }
         area.appendChild(row);
     });
+}
+
+function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[s]));
 }
 
 function savePreset(slotIdx, isOverwrite) {
@@ -378,12 +895,12 @@ function savePreset(slotIdx, isOverwrite) {
         if (input === null) return;
         if (input.trim() !== "") pName = input.trim();
     }
-    
+
     state.presets[slotIdx] = {
         name: pName,
         data: JSON.parse(JSON.stringify(state.monsters))
     };
-    
+
     save();
     renderPresets();
 }
@@ -391,12 +908,12 @@ function savePreset(slotIdx, isOverwrite) {
 function loadPreset(slotIdx) {
     const p = state.presets[slotIdx];
     if (!p) return;
-    
+
     if (confirm(`プリセット「${p.name}」を読み込みますか？\n(現在のルーレット設定は上書きされます)`)) {
         state.monsters = JSON.parse(JSON.stringify(p.data));
         state.curIdx = null;
         state.lastIdx = null;
-        
+
         save();
         renderSettings();
         renderPresets();
@@ -416,20 +933,32 @@ function deletePreset(slotIdx) {
 function renderIndices() {
     const exBox = document.getElementById('ex-index');
     exBox.innerHTML = "";
-    for(let i=1; i<=9; i++) {
+    for (let i = 1; i <= 9; i++) {
         const btn = document.createElement('button');
+        btn.type = 'button';
         btn.className = 'index-btn' + (state.searchLevel == i ? ' active' : '');
         btn.innerText = 'EX' + i;
-        btn.onclick = () => { state.searchLevel = (state.searchLevel == i) ? null : i; updateBulkLabel(); renderIndices(); renderSettings(); };
+        btn.addEventListener('click', () => {
+            state.searchLevel = (state.searchLevel == i) ? null : i;
+            updateBulkLabel();
+            renderIndices();
+            renderSettings();
+        });
         exBox.appendChild(btn);
     }
+
     const kanaBox = document.getElementById('kana-index');
     kanaBox.innerHTML = "";
     kanaGroups.forEach(g => {
         const btn = document.createElement('button');
+        btn.type = 'button';
         btn.className = 'index-btn' + (state.searchKana == g.label ? ' active' : '');
         btn.innerText = g.label + '行';
-        btn.onclick = () => { state.searchKana = (state.searchKana == g.label) ? null : g.label; renderIndices(); renderSettings(); };
+        btn.addEventListener('click', () => {
+            state.searchKana = (state.searchKana == g.label) ? null : g.label;
+            renderIndices();
+            renderSettings();
+        });
         kanaBox.appendChild(btn);
     });
     updateBulkLabel();
@@ -445,33 +974,36 @@ function updateBulkLabel() {
 
 function bulkEx(v) {
     state.monsters.forEach(m => {
-        if(!state.searchLevel || m.ex == state.searchLevel) m.enabled = v;
+        if (!state.searchLevel || m.ex == state.searchLevel) m.enabled = v;
     });
-    save(); renderSettings(); renderPresets(); refresh();
+    save();
+    renderSettings();
+    renderPresets();
+    refresh();
 }
 
 function resetSearch() {
-    state.searchLevel = null; state.searchKana = null;
+    state.searchLevel = null;
+    state.searchKana = null;
     document.getElementById('free-search').value = "";
-    renderIndices(); renderSettings();
+    renderIndices();
+    renderSettings();
 }
 
 function getFiltered() {
     const free = document.getElementById('free-search').value.toLowerCase();
     const kanaRegex = state.searchKana ? kanaGroups.find(g => g.label === state.searchKana).res : null;
-    let list = state.monsters.map((m, i) => ({...m, oid: i})).filter(m => {
-        if(state.searchLevel && m.ex != state.searchLevel) return false;
-        if(kanaRegex && !kanaRegex.test(m.name)) return false;
-        if(free && !m.name.toLowerCase().includes(free)) return false;
+    return state.monsters.map((m, i) => ({...m, oid: i})).filter(m => {
+        if (state.searchLevel && m.ex != state.searchLevel) return false;
+        if (kanaRegex && !kanaRegex.test(m.name)) return false;
+        if (free && !m.name.toLowerCase().includes(free)) return false;
         return true;
     });
-    return list;
 }
 
 function moveItem(originalIndex, direction) {
     const targetIndex = originalIndex + direction;
     if (targetIndex < 0 || targetIndex >= state.monsters.length) return;
-
     swapMonsterData(originalIndex, targetIndex);
     save();
     renderSettings();
@@ -494,17 +1026,19 @@ function swapMonsterData(idx1, idx2) {
 
     if (state.curIdx === idx1) state.curIdx = idx2;
     else if (state.curIdx === idx2) state.curIdx = idx1;
-    
+
     if (state.lastIdx === idx1) state.lastIdx = idx2;
     else if (state.lastIdx === idx2) state.lastIdx = idx1;
 }
 
 function toggleElementSelection(monsterIndex, targetElem) {
     let currentElems = state.monsters[monsterIndex].elems || [];
-    
+
     if (targetElem === "なし") {
         state.monsters[monsterIndex].elems = ["なし"];
-        save(); renderSettings(); refresh();
+        save();
+        renderSettings();
+        refresh();
         return;
     }
 
@@ -521,18 +1055,20 @@ function toggleElementSelection(monsterIndex, targetElem) {
     }
 
     state.monsters[monsterIndex].elems = currentElems;
-    save(); renderSettings(); refresh();
+    save();
+    renderSettings();
+    refresh();
 }
 
-/* ドラッグ＆ドロップ（PC/スマホ両対応）の変数を定義 */
 let draggedElement = null;
 let draggedIndex = null;
 let activeRow = null;
 
 function renderSettings() {
     const container = document.getElementById('edit-list-container');
+    if (!container) return;
     container.innerHTML = "";
-    
+
     const isFiltered = !!(state.searchLevel || state.searchKana || document.getElementById('free-search').value.trim());
 
     getFiltered().forEach((m) => {
@@ -544,63 +1080,82 @@ function renderSettings() {
         if (!isFiltered) div.draggable = true;
 
         div.innerHTML = `
-            <!-- 1行目: ドラッグ・移動ボタン・チェック・EX・名前・削除 -->
             <div style="display:flex; align-items:center; gap:4px; width:100%;">
                 <span class="drag-handle" style="${isFiltered ? 'opacity:0.3; cursor:default;' : ''}">☰</span>
                 <div style="display:flex; flex-direction:column; gap:1px;">
-                    <button class="move-btn" onclick="moveItem(${m.oid}, -1)" ${m.oid === 0 || isFiltered ? 'disabled' : ''}>▲</button>
-                    <button class="move-btn" onclick="moveItem(${m.oid}, 1)" ${m.oid === state.monsters.length - 1 || isFiltered ? 'disabled' : ''}>▼</button>
+                    <button type="button" class="move-btn move-up-btn" ${m.oid === 0 || isFiltered ? 'disabled' : ''}>▲</button>
+                    <button type="button" class="move-btn move-down-btn" ${m.oid === state.monsters.length - 1 || isFiltered ? 'disabled' : ''}>▼</button>
                 </div>
-                <input type="checkbox" ${m.enabled?'checked':''} onchange="toggleEnable(${m.oid}, this.checked)">
-                <span style="font-size:0.65rem; color:#888; width:25px; shrink:0;">EX${m.ex}</span>
-                <input type="text" class="input-text" value="${m.name}" oninput="state.monsters[${m.oid}].name=this.value; save(); refresh();">
-                <button class="delete-btn" onclick="deleteItem(${m.oid}, '${m.name}')" title="削除">❌</button>
+                <input type="checkbox" class="enable-chk" ${m.enabled?'checked':''}>
+                <span style="font-size:0.65rem; color:#888; width:25px; flex-shrink:0;">EX${escapeHtml(m.ex)}</span>
+                <input type="text" class="input-text">
+                <button type="button" class="delete-btn" title="削除">❌</button>
             </div>
-            
-            <!-- 2行目: 討伐数（入力＋1加算ボタン）・目標数入力欄 ＆ おすすめ属性ボタン -->
+
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding-left:45px;">
-                <div style="display:flex; align-items:center; gap:2px; font-size:0.7rem; color:#aaa; shrink:0;">
-                    討伐:<input type="text" inputmode="numeric" pattern="[0-9]*" class="number-input kill-num-input" value="${currentKillVal}" oninput="updateKillValue(${m.oid}, this)">
-                    <button class="plus-one-btn" onclick="incrementKillValue(${m.oid})">+1</button>
-                    目標:<input type="text" inputmode="numeric" pattern="[0-9]*" class="number-input target-num-input" value="${targetVal}" oninput="updateTargetValue(${m.oid}, this)">体
+                <div style="display:flex; align-items:center; gap:2px; font-size:0.7rem; color:#aaa; flex-shrink:0;">
+                    討伐:<input type="text" inputmode="numeric" pattern="[0-9]*" class="number-input kill-num-input" value="${currentKillVal}">
+                    <button type="button" class="plus-one-btn">+1</button>
+                    目標:<input type="text" inputmode="numeric" pattern="[0-9]*" class="number-input target-num-input" value="${targetVal}">体
                 </div>
-                <div style="display:flex; gap:2px; flex:1;" id="el-${m.oid}"></div>
+                <div style="display:flex; gap:2px; flex:1;" class="elem-group"></div>
             </div>
         `;
 
-        const sel = div.querySelector(`#el-${m.oid}`);
+        div.querySelector('.move-up-btn').addEventListener('click', () => moveItem(m.oid, -1));
+        div.querySelector('.move-down-btn').addEventListener('click', () => moveItem(m.oid, 1));
+        div.querySelector('.enable-chk').addEventListener('change', (e) => toggleEnable(m.oid, e.target.checked));
+
+        const nameInput = div.querySelector('.input-text');
+        nameInput.value = m.name;
+        nameInput.addEventListener('input', () => {
+            state.monsters[m.oid].name = nameInput.value;
+            save();
+            refresh();
+        });
+
+        div.querySelector('.delete-btn').addEventListener('click', () => deleteItem(m.oid, state.monsters[m.oid].name));
+
+        const killInput = div.querySelector('.kill-num-input');
+        killInput.addEventListener('input', () => updateKillValue(m.oid, killInput));
+
+        div.querySelector('.plus-one-btn').addEventListener('click', () => incrementKillValue(m.oid));
+
+        const targetInput = div.querySelector('.target-num-input');
+        targetInput.addEventListener('input', () => updateTargetValue(m.oid, targetInput));
+
+        const sel = div.querySelector('.elem-group');
         const currentSelected = m.elems || ["なし"];
-        
+
         elementsList.forEach(e => {
             const btn = document.createElement('button');
+            btn.type = 'button';
             btn.className = 'elem-btn' + (currentSelected.includes(e) ? ' active' : '');
             btn.dataset.elem = e;
             btn.innerText = e;
-            btn.onclick = () => { toggleElementSelection(m.oid, e); };
+            btn.addEventListener('click', () => toggleElementSelection(m.oid, e));
             sel.appendChild(btn);
         });
 
-        // 動的生成された数値入力欄にカーソル末尾自動移動イベントを登録
         div.querySelectorAll('.number-input').forEach(attachCursorEndEvents);
 
-        // ドラッグ＆ドロップ (PC Drag API) イベントの割り当て
         if (!isFiltered) {
             div.addEventListener('dragstart', (e) => {
                 draggedElement = div;
-                draggedIndex = parseInt(div.dataset.index);
+                draggedIndex = parseInt(div.dataset.index, 10);
                 div.classList.add('dragging');
-                e.dataTransfer.effectAllowed = 'move';
+                if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
             });
 
             div.addEventListener('dragover', (e) => {
                 e.preventDefault();
-                e.dataTransfer.dropEffect = 'move';
+                if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
             });
 
             div.addEventListener('drop', (e) => {
                 e.preventDefault();
                 if (draggedElement && draggedElement !== div) {
-                    const targetIndex = parseInt(div.dataset.index);
+                    const targetIndex = parseInt(div.dataset.index, 10);
                     swapMonsterData(draggedIndex, targetIndex);
                     save();
                     renderSettings();
@@ -614,23 +1169,22 @@ function renderSettings() {
                 draggedIndex = null;
             });
 
-            // タッチ操作（スマホ）用ドラッグ＆ドロップ処理
             const handle = div.querySelector('.drag-handle');
-            handle.addEventListener('touchstart', (e) => {
+            handle.addEventListener('touchstart', () => {
                 activeRow = div;
-                draggedIndex = parseInt(div.dataset.index);
+                draggedIndex = parseInt(div.dataset.index, 10);
                 div.classList.add('dragging');
             }, {passive: true});
 
             handle.addEventListener('touchmove', (e) => {
-                if (!activeRow) return;
+                if (!activeRow || !e.touches || !e.touches[0]) return;
                 const touchLocation = e.touches[0];
                 const targetEl = document.elementFromPoint(touchLocation.clientX, touchLocation.clientY);
                 if (!targetEl) return;
                 const targetRow = targetEl.closest('.edit-row');
-                
+
                 if (targetRow && targetRow !== activeRow) {
-                    const targetIndex = parseInt(targetRow.dataset.index);
+                    const targetIndex = parseInt(targetRow.dataset.index, 10);
                     swapMonsterData(draggedIndex, targetIndex);
                     draggedIndex = targetIndex;
                     save();
@@ -650,9 +1204,8 @@ function renderSettings() {
     });
 }
 
-/* 数値入力時の「頭の0」を除去する補助関数 */
 function sanitizeNumberString(str) {
-    const digitsOnly = str.replace(/[^0-9]/g, '');
+    const digitsOnly = String(str || '').replace(/[^0-9]/g, '');
     if (!digitsOnly) return '0';
     const parsed = parseInt(digitsOnly, 10);
     return isNaN(parsed) ? '0' : String(parsed);
@@ -699,11 +1252,11 @@ function setBulkTarget() {
     const bulkInput = document.getElementById('bulk-target-input');
     const cleanedStr = sanitizeNumberString(bulkInput.value);
     const targetVal = parseInt(cleanedStr, 10);
-    
+
     const targets = getFiltered();
     if (targets.length === 0) return;
 
-    if (confirm(`現在表示中の ${targets.length} 体の目標討伐数をご一括で ${targetVal} 体 に設定しますか？`)) {
+    if (confirm(`現在表示中の ${targets.length} 体の目標討伐数を一括で ${targetVal} 体 に設定しますか？`)) {
         targets.forEach(m => {
             state.targets[m.oid] = targetVal;
         });
@@ -727,17 +1280,28 @@ function clearBulkTarget() {
     }
 }
 
-function toggleEnable(i, v) { state.monsters[i].enabled = v; save(); renderSettings(); refresh(); }
-function selectAll(b) { getFiltered().forEach(m => state.monsters[m.oid].enabled = b); save(); renderSettings(); refresh(); }
+function toggleEnable(i, v) {
+    state.monsters[i].enabled = v;
+    save();
+    renderSettings();
+    refresh();
+}
 
-function addNewItem() { 
+function selectAll(b) {
+    getFiltered().forEach(m => state.monsters[m.oid].enabled = b);
+    save();
+    renderSettings();
+    refresh();
+}
+
+function addNewItem() {
     state.monsters.push({
-        ex: state.searchLevel ? String(state.searchLevel) : "1", 
-        name: "新規モンスター", 
-        elems: ["なし"], 
+        ex: state.searchLevel ? String(state.searchLevel) : "1",
+        name: "新規モンスター",
+        elems: ["なし"],
         enabled: true
-    }); 
-    save(); 
+    });
+    save();
     renderSettings();
     refresh();
 }
@@ -746,18 +1310,18 @@ function deleteItem(index, name) {
     if (confirm(`「${name}」をリストから削除しますか？\n(この操作は取り消せません)`)) {
         state.curIdx = null;
         state.lastIdx = null;
-        
+
         delete state.stats[index];
         delete state.targets[index];
-        
+
         let newStats = {}, newTargets = {};
         Object.keys(state.stats).forEach(k => {
-            let ki = parseInt(k);
+            let ki = parseInt(k, 10);
             if (ki > index) newStats[ki - 1] = state.stats[k];
             else if (ki < index) newStats[ki] = state.stats[k];
         });
         Object.keys(state.targets).forEach(k => {
-            let ki = parseInt(k);
+            let ki = parseInt(k, 10);
             if (ki > index) newTargets[ki - 1] = state.targets[k];
             else if (ki < index) newTargets[ki] = state.targets[k];
         });
@@ -765,17 +1329,28 @@ function deleteItem(index, name) {
         state.stats = newStats;
         state.targets = newTargets;
         state.monsters.splice(index, 1);
-        
+
         save();
         renderSettings();
         refresh();
     }
 }
 
-function toggleSettings() {
+function toggleSettings(forceState) {
     const p = document.getElementById('settings-panel');
-    if(p.style.display === 'block') { p.style.display = 'none'; refresh(); }
-    else { renderIndices(); renderSettings(); renderPresets(); p.style.display = 'block'; }
+    if (!p) return;
+    const shouldOpen = (typeof forceState === 'boolean') ? forceState : !p.classList.contains('is-open');
+    if (!shouldOpen) {
+        p.classList.remove('is-open');
+        refresh();
+    } else {
+        applyTheme(state.theme);
+        renderColorPresets();
+        renderIndices();
+        renderSettings();
+        renderPresets();
+        p.classList.add('is-open');
+    }
 }
 
 function formatElements(elems) {
@@ -787,28 +1362,28 @@ function refresh() {
     const cur = state.monsters[state.curIdx];
     const killBtn = document.getElementById('kill-action-btn');
 
-    if(cur) {
+    if (cur) {
         document.getElementById('res-name').innerText = cur.name;
         document.getElementById('res-ex').innerText = 'EX' + cur.ex;
         document.getElementById('res-ex').style.visibility = "visible";
         document.getElementById('res-elem').innerText = "おすすめ：" + formatElements(cur.elems);
         document.getElementById('res-elem').style.visibility = "visible";
-        
+
         const currentCount = state.stats[state.curIdx] || 0;
         const currentTarget = state.targets[state.curIdx] || 0;
-        
+
         let countText = "";
         if (currentTarget > 0) {
             const remaining = currentTarget - currentCount;
             if (remaining > 0) {
                 countText = `現在 ${currentCount}/${currentTarget}体 (目標まであと ${remaining} 体)`;
             } else {
-                countText = `現在 ${currentCount}/${currentTarget}体 (🎉 目標達成！)`
+                countText = `現在 ${currentCount}/${currentTarget}体 (🎉 目標達成！)`;
             }
         } else {
             countText = `討伐数: ${currentCount}体`;
         }
-        
+
         const countElem = document.getElementById('res-count');
         countElem.innerText = countText;
         countElem.style.visibility = "visible";
@@ -820,7 +1395,7 @@ function refresh() {
         document.getElementById('res-ex').style.visibility = "hidden";
         document.getElementById('res-elem').style.visibility = "hidden";
         document.getElementById('res-count').style.visibility = "hidden";
-        
+
         killBtn.innerText = "討伐完了 (+1)";
         killBtn.disabled = true;
     }
@@ -829,29 +1404,28 @@ function refresh() {
     document.getElementById('total-count').innerText = total;
     document.getElementById('active-count').innerText = state.monsters.filter(m => m.enabled).length;
     document.getElementById('total-monsters').innerText = state.monsters.length;
-    
-    const list = document.getElementById('history-list'); list.innerHTML = "";
+
+    const list = document.getElementById('history-list');
+    list.innerHTML = "";
     state.monsters.forEach((m, i) => {
-        // ルーレットから外している（enabledがfalse）項目は討伐記録に表示しない
-        if(!m.enabled) return;
+        if (!m.enabled) return;
 
         const count = state.stats[i] || 0;
         const target = state.targets[i] || 0;
         const isCurrent = (i === state.curIdx);
-        
-        // 目標が設定されており、かつ討伐数が目標に達している場合は記録リストから非表示にする
-        if(target > 0 && count >= target) return;
 
-        if(count > 0 || target > 0 || isCurrent) {
-            const li = document.createElement('li'); 
+        if (target > 0 && count >= target) return;
+
+        if (count > 0 || target > 0 || isCurrent) {
+            const li = document.createElement('li');
             li.style.cssText = `padding:6px; border-bottom:1px solid #333; font-size:0.8rem; ${isCurrent ? 'background:rgba(255, 71, 87, 0.15); border-left:3px solid var(--accent-color);' : ''}`;
-            
+
             let targetText = target > 0 ? ` / <span style="color:#888;">${target}体</span>` : "";
             let percent = target > 0 ? Math.min(100, Math.floor((count / target) * 100)) : 0;
-            
+
             li.innerHTML = `
                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <span>${m.name} ${isCurrent ? '<small style="color:var(--accent-color); font-weight:bold;">◀ 当選中</small>' : ''}</span>
+                    <span>${escapeHtml(m.name)} ${isCurrent ? '<small style="color:var(--accent-color); font-weight:bold;">◀ 当選中</small>' : ''}</span>
                     <span><b>${count}</b>${targetText}</span>
                 </div>
                 ${target > 0 ? `<div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${percent}%;"></div></div>` : ''}
@@ -863,25 +1437,26 @@ function refresh() {
 
 function draw() {
     const poolAll = state.monsters.map((m, i) => ({...m, idx: i})).filter(m => m.enabled);
-    if(poolAll.length === 0) return alert("有効なモンスターを選択してください");
+    if (poolAll.length === 0) return alert("有効なモンスターを選択してください");
 
-    if(state.curIdx !== null) {
+    if (state.curIdx !== null) {
         state.lastIdx = state.curIdx;
     }
 
     let pool = [...poolAll];
-    if(pool.length > 1 && state.lastIdx !== null) {
+    if (pool.length > 1 && state.lastIdx !== null) {
         pool = pool.filter(m => m.idx !== state.lastIdx);
     }
 
     const s = pool[Math.floor(Math.random() * pool.length)];
-    state.curIdx = s.idx; 
-    
+    state.curIdx = s.idx;
+
     if (state.stats[state.curIdx] === undefined) {
         state.stats[state.curIdx] = 0;
     }
 
-    save(); refresh();
+    save();
+    refresh();
 }
 
 function addKillCount() {
@@ -892,13 +1467,61 @@ function addKillCount() {
     }
 }
 
-function resetStatsOnly() { if(confirm("記録をリセットしますか？")){ state.stats = {}; state.lastIdx = null; state.curIdx = null; save(); refresh(); } }
+function resetStatsOnly() {
+    if (confirm("記録をリセットしますか？")) {
+        state.stats = {};
+        state.lastIdx = null;
+        state.curIdx = null;
+        save();
+        refresh();
+    }
+}
 
-// 一括設定用入力欄にカーソル末尾移動イベントを設定
-document.querySelectorAll('.number-input').forEach(attachCursorEndEvents);
+document.addEventListener('DOMContentLoaded', () => {
+    applyTheme(state.theme);
+    renderColorPresets();
 
-save();
-refresh();
+    const accentPicker = document.getElementById('color-accent');
+    const bgPicker = document.getElementById('color-bg');
+    const panelPicker = document.getElementById('color-panel');
+
+    const onColorChange = () => {
+        applyTheme({
+            accent: accentPicker.value,
+            bg: bgPicker.value,
+            panel: panelPicker.value
+        });
+        save();
+    };
+
+    accentPicker.addEventListener('input', onColorChange);
+    bgPicker.addEventListener('input', onColorChange);
+    panelPicker.addEventListener('input', onColorChange);
+
+    document.getElementById('settings-toggle-btn').addEventListener('click', () => toggleSettings());
+    document.getElementById('save-close-settings-btn').addEventListener('click', () => toggleSettings(false));
+    document.getElementById('export-btn').addEventListener('click', exportData);
+    document.getElementById('import-trigger-btn').addEventListener('click', () => document.getElementById('import-file-input').click());
+    document.getElementById('import-file-input').addEventListener('change', importData);
+    document.getElementById('free-search').addEventListener('input', renderSettings);
+    document.getElementById('reset-search-btn').addEventListener('click', resetSearch);
+    document.getElementById('select-all-on-btn').addEventListener('click', () => selectAll(true));
+    document.getElementById('select-all-off-btn').addEventListener('click', () => selectAll(false));
+    document.getElementById('btn-ex-on').addEventListener('click', () => bulkEx(true));
+    document.getElementById('btn-ex-off').addEventListener('click', () => bulkEx(false));
+    document.getElementById('bulk-target-input').addEventListener('input', function() { formatBulkTargetInput(this); });
+    document.getElementById('bulk-target-apply-btn').addEventListener('click', setBulkTarget);
+    document.getElementById('bulk-target-clear-btn').addEventListener('click', clearBulkTarget);
+    document.getElementById('add-new-item-btn').addEventListener('click', addNewItem);
+    document.getElementById('kill-action-btn').addEventListener('click', addKillCount);
+    document.getElementById('draw-btn').addEventListener('click', draw);
+    document.getElementById('reset-stats-btn').addEventListener('click', resetStatsOnly);
+
+    document.querySelectorAll('.number-input').forEach(attachCursorEndEvents);
+
+    save();
+    refresh();
+});
 </script>
 </body>
 </html>
