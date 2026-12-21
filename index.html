@@ -276,6 +276,11 @@
         .edit-row.disabled {
             opacity: 0.5;
         }
+        .edit-row.is-soft-deleted {
+            border-color: #9b59b6;
+            background: #261f2d;
+            opacity: 0.85;
+        }
 
         /* 行の拡大表示 */
         .edit-row.is-expanded {
@@ -350,6 +355,18 @@
             border-color: var(--accent-color);
             color: #fff;
             font-weight: bold;
+        }
+
+        .restore-row-btn {
+            background: #16a085;
+            border: none;
+            color: #fff;
+            font-size: 0.7rem;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
         }
 
         .drag-handle {
@@ -609,9 +626,10 @@
             <div style="width:100%; font-size:0.65rem; color:#888; margin-bottom:2px;">一括操作 (表示中のモンスター対象):</div>
             <button type="button" id="select-all-on-btn" class="bulk-btn" style="background:#2ecc71;">全て有効</button>
             <button type="button" id="select-all-off-btn" class="bulk-btn" style="background:#e74c3c;">全て無効</button>
-            <button type="button" id="hide-completed-toggle-btn" class="bulk-btn" style="background:#555;" aria-pressed="false">👁️ 達成済み非表示: OFF</button>
-            <button type="button" id="disable-completed-btn" class="bulk-btn" style="background:#8e44ad;">✅ 達成済み一括OFF</button>
-            <button type="button" id="bulk-delete-btn" class="bulk-btn" style="background:#c0392b;">🗑️ 表示中一括削除</button>
+            <button type="button" id="disable-completed-btn" class="bulk-btn" style="background:#8e44ad;">🗑️ 達成済み仮削除</button>
+            <button type="button" id="view-soft-deleted-btn" class="bulk-btn" style="background:#555;" aria-pressed="false">♻️ 仮削除一覧 (0)</button>
+            <button type="button" id="restore-all-soft-deleted-btn" class="bulk-btn" style="background:#16a085; display:none;">↩️ 仮削除を一括復元</button>
+            <button type="button" id="bulk-delete-btn" class="bulk-btn" style="background:#c0392b;">💥 表示中完全削除</button>
 
             <div style="width:100%; border-top:1px dashed #444; margin:4px 0;"></div>
 
@@ -643,6 +661,7 @@
             <div class="stats-info">
                 合計討伐回数: <span id="total-count" class="stats-highlight">0</span> 回<br>
                 有効: <span id="active-count" class="stats-highlight">0</span> / <span id="total-monsters">0</span>
+                <span id="soft-deleted-info" style="color:#b388ff; display:none;"> (仮削除: <span id="soft-deleted-count">0</span>)</span>
             </div>
 
             <button type="button" class="kill-btn" id="kill-action-btn" disabled>討伐完了 (+1)</button>
@@ -682,7 +701,7 @@ const kanaGroups = [
     {label:"マ", res:/^[マ-モ]/}, {label:"ヤ", res:/^[ヤ-ヨ]/}, {label:"ラ", res:/^[ラ-ロ]/}, {label:"ワ", res:/^[ワ]/}
 ];
 const defaultData = [
-    {name:"オサイズチ", elems:["雷"], enabled:true}, {name:"ドスバギィ", elems:["火"], enabled:true}, {name:"クルルヤック", elems:["水"], enabled:true}, {name:"ドスフロギィ", elems:["氷"], enabled:true}, {name:"アオアシラ", elems:["火"], enabled:true}, {name:"ウルクスス", elems:["火"], enabled:true}, {name:"ラングロトラ", elems:["水"], enabled:true}, {name:"アケノシルム", elems:["水"], enabled:true}, {name:"ロアルドロス", elems:["火"], enabled:true}, {name:"ボルボロス", elems:["火"], enabled:true}, {name:"ダイミョウザザミ", elems:["雷"], enabled:true}, {name:"フルフル", elems:["火"], enabled:true}, {name:"ヨツミワドウ", elems:["雷"], enabled:true}, {name:"ビシュテンゴ", elems:["氷"], enabled:true}, {name:"ビシュテンゴ亜種", elems:["水"], enabled:true}, {name:"プケプケ", elems:["雷"], enabled:true}, {name:"ジュラトドス", elems:["爆破"], enabled:true}, {name:"バサルモス", elems:["龍"], enabled:true}, {name:"イソネミクニ", elems:["雷"], enabled:true}, {name:"イソネミクニ亜種", elems:["火"], enabled:true}, {name:"リオレイア", elems:["龍"], enabled:true}, {name:"リオレイア希少種", elems:["雷"], enabled:true}, {name:"ベリオロス", elems:["火"], enabled:true}, {name:"トビカガチ", elems:["水"], enabled:true}, {name:"マガイマガド", elems:["水"], enabled:true}, {name:"マガイマガド(怨嗟)", elems:["水"], enabled:true}, {name:"アンジャナフ", elems:["水"], enabled:true}, {name:"ナルガクルガ", elems:["雷"], enabled:true}, {name:"タマミツネ", elems:["雷"], enabled:true}, {name:"ゴシャハギ", elems:["火"], enabled:true}, {name:"ガランゴルム", elems:["雷"], enabled:true}, {name:"ショウグンギザミ", elems:["雷"], enabled:true}, {name:"リオレウス", elems:["龍"], enabled:true}, {name:"リオレウス希少種", elems:["水"], enabled:true}, {name:"オロミドロ", elems:["火"], enabled:true}, {name:"オロミドロ亜種", elems:["水"], enabled:true}, {name:"ジンオウガ", elems:["氷"], enabled:true}, {name:"ルナガロン", elems:["火"], enabled:true}, {name:"ライゼクス", elems:["爆破"], enabled:true}, {name:"エスピナス", elems:["氷"], enabled:true}, {name:"エスピナス亜種", elems:["水"], enabled:true}, {name:"ゴア・マガラ", elems:["火"], enabled:true}, {name:"ゴア・マガラ(混沌)", elems:["龍"], enabled:true}, {name:"セルレギオス", elems:["雷"], enabled:true}, {name:"ティガレックス", elems:["雷"], enabled:true}, {name:"ディアブロス", elems:["氷"], enabled:true}, {name:"ヤツカダキ", elems:["氷"], enabled:true}, {name:"ヤツカダキ亜種", elems:["水"], enabled:true}, {name:"クシャルダオラ", elems:["雷"], enabled:true}, {name:"オオナズチ", elems:["火"], enabled:true}, {name:"テオ・テスカトル", elems:["水"], enabled:true}, {name:"シャガルマガラ", elems:["龍"], enabled:true}, {name:"ラージャン", elems:["氷"], enabled:true}, {name:"ラージャン(激昂)", elems:["氷"], enabled:true}, {name:"バゼルギウス", elems:["雷"], enabled:true}, {name:"バゼルギウス(紅蓮)", elems:["氷"], enabled:true}, {name:"バルファルク", elems:["爆破"], enabled:true}
+    {name:"オサイズチ", elems:["雷"], enabled:true, hidden:false}, {name:"ドスバギィ", elems:["火"], enabled:true, hidden:false}, {name:"クルルヤック", elems:["水"], enabled:true, hidden:false}, {name:"ドスフロギィ", elems:["氷"], enabled:true, hidden:false}, {name:"アオアシラ", elems:["火"], enabled:true, hidden:false}, {name:"ウルクスス", elems:["火"], enabled:true, hidden:false}, {name:"ラングロトラ", elems:["水"], enabled:true, hidden:false}, {name:"アケノシルム", elems:["水"], enabled:true, hidden:false}, {name:"ロアルドロス", elems:["火"], enabled:true, hidden:false}, {name:"ボルボロス", elems:["火"], enabled:true, hidden:false}, {name:"ダイミョウザザミ", elems:["雷"], enabled:true, hidden:false}, {name:"フルフル", elems:["火"], enabled:true, hidden:false}, {name:"ヨツミワドウ", elems:["雷"], enabled:true, hidden:false}, {name:"ビシュテンゴ", elems:["氷"], enabled:true, hidden:false}, {name:"ビシュテンゴ亜種", elems:["水"], enabled:true, hidden:false}, {name:"プケプケ", elems:["雷"], enabled:true, hidden:false}, {name:"ジュラトドス", elems:["爆破"], enabled:true, hidden:false}, {name:"バサルモス", elems:["龍"], enabled:true, hidden:false}, {name:"イソネミクニ", elems:["雷"], enabled:true, hidden:false}, {name:"イソネミクニ亜種", elems:["火"], enabled:true, hidden:false}, {name:"リオレイア", elems:["龍"], enabled:true, hidden:false}, {name:"リオレイア希少種", elems:["雷"], enabled:true, hidden:false}, {name:"ベリオロス", elems:["火"], enabled:true, hidden:false}, {name:"トビカガチ", elems:["水"], enabled:true, hidden:false}, {name:"マガイマガド", elems:["水"], enabled:true, hidden:false}, {name:"マガイマガド(怨嗟)", elems:["水"], enabled:true, hidden:false}, {name:"アンジャナフ", elems:["水"], enabled:true, hidden:false}, {name:"ナルガクルガ", elems:["雷"], enabled:true, hidden:false}, {name:"タマミツネ", elems:["雷"], enabled:true, hidden:false}, {name:"ゴシャハギ", elems:["火"], enabled:true, hidden:false}, {name:"ガランゴルム", elems:["雷"], enabled:true, hidden:false}, {name:"ショウグンギザミ", elems:["雷"], enabled:true, hidden:false}, {name:"リオレウス", elems:["龍"], enabled:true, hidden:false}, {name:"リオレウス希少種", elems:["水"], enabled:true, hidden:false}, {name:"オロミドロ", elems:["火"], enabled:true, hidden:false}, {name:"オロミドロ亜種", elems:["水"], enabled:true, hidden:false}, {name:"ジンオウガ", elems:["氷"], enabled:true, hidden:false}, {name:"ルナガロン", elems:["火"], enabled:true, hidden:false}, {name:"ライゼクス", elems:["爆破"], enabled:true, hidden:false}, {name:"エスピナス", elems:["氷"], enabled:true, hidden:false}, {name:"エスピナス亜種", elems:["水"], enabled:true, hidden:false}, {name:"ゴア・マガラ", elems:["火"], enabled:true, hidden:false}, {name:"ゴア・マガラ(混沌)", elems:["龍"], enabled:true, hidden:false}, {name:"セルレギオス", elems:["雷"], enabled:true, hidden:false}, {name:"ティガレックス", elems:["雷"], enabled:true, hidden:false}, {name:"ディアブロス", elems:["氷"], enabled:true, hidden:false}, {name:"ヤツカダキ", elems:["氷"], enabled:true, hidden:false}, {name:"ヤツカダキ亜種", elems:["水"], enabled:true, hidden:false}, {name:"クシャルダオラ", elems:["雷"], enabled:true, hidden:false}, {name:"オオナズチ", elems:["火"], enabled:true, hidden:false}, {name:"テオ・テスカトル", elems:["水"], enabled:true, hidden:false}, {name:"シャガルマガラ", elems:["龍"], enabled:true, hidden:false}, {name:"ラージャン", elems:["氷"], enabled:true, hidden:false}, {name:"ラージャン(激昂)", elems:["氷"], enabled:true, hidden:false}, {name:"バゼルギウス", elems:["雷"], enabled:true, hidden:false}, {name:"バゼルギウス(紅蓮)", elems:["氷"], enabled:true, hidden:false}, {name:"バルファルク", elems:["爆破"], enabled:true, hidden:false}
 ];
 
 const defaultTheme = { accent: "#ff4757", bg: "#1a1a1a", panel: "#2d2d2d" };
@@ -719,8 +738,13 @@ function normalizeThreeSlots(raw) {
     return slots;
 }
 
+function normalizeMonsters(list) {
+    if (!Array.isArray(list)) return [];
+    return list.map(m => Object.assign({ name: "", elems: ["なし"], enabled: true, hidden: false }, m, { hidden: !!m.hidden }));
+}
+
 let state = {
-    monsters: safeGetStorage('MHR_V15_DATA', defaultData),
+    monsters: normalizeMonsters(safeGetStorage('MHR_V15_DATA', defaultData)),
     stats: safeGetStorage('MHR_V15_STATS', {}),
     targets: safeGetStorage('MHR_V18_TARGETS', {}),
     theme: Object.assign({}, defaultTheme, safeGetStorage('MHR_V201_THEME', safeGetStorage('MHR_V200_THEME', {}))),
@@ -729,7 +753,7 @@ let state = {
     curIdx: null,
     lastIdx: null,
     searchKana: null,
-    hideCompletedInSettings: false,
+    showSoftDeletedOnly: false,
     expandedRows: {}
 };
 
@@ -905,7 +929,7 @@ function importData(event) {
             if (!data || !Array.isArray(data.monsters)) throw new Error("無効なファイルフォーマットです");
 
             if (confirm("バックアップファイルからデータを復元しますか？\n（現在の設定・記録は上書きされます）")) {
-                state.monsters = data.monsters;
+                state.monsters = normalizeMonsters(data.monsters);
                 state.stats = data.stats || {};
                 state.targets = data.targets || {};
                 if (data.theme) applyTheme(data.theme);
@@ -914,6 +938,7 @@ function importData(event) {
                 state.curIdx = null;
                 state.lastIdx = null;
                 state.expandedRows = {};
+                state.showSoftDeletedOnly = false;
 
                 save();
                 renderSettings();
@@ -942,7 +967,7 @@ function renderPresets() {
         if (p && Array.isArray(p.data)) {
             const nameEl = document.createElement('div');
             nameEl.className = 'preset-name';
-            nameEl.innerHTML = `スロット${i+1}: ${escapeHtml(p.name)} <small style="color:#888; font-weight:normal;">(${p.data.filter(m=>m.enabled).length}体有効)</small>`;
+            nameEl.innerHTML = `スロット${i+1}: ${escapeHtml(p.name)} <small style="color:#888; font-weight:normal;">(${p.data.filter(m=>m.enabled && !m.hidden).length}体有効)</small>`;
 
             const btnsEl = document.createElement('div');
             btnsEl.style.cssText = 'display:flex; gap:3px;';
@@ -1023,10 +1048,11 @@ function loadPreset(slotIdx) {
     if (!p) return;
 
     if (confirm(`プリセット「${p.name}」を読み込みますか？\n(現在のルーレット設定は上書きされます)`)) {
-        state.monsters = JSON.parse(JSON.stringify(p.data));
+        state.monsters = normalizeMonsters(JSON.parse(JSON.stringify(p.data)));
         state.curIdx = null;
         state.lastIdx = null;
         state.expandedRows = {};
+        state.showSoftDeletedOnly = false;
 
         save();
         renderSettings();
@@ -1063,31 +1089,56 @@ function renderIndices() {
 
 function resetSearch() {
     state.searchKana = null;
+    state.showSoftDeletedOnly = false;
     document.getElementById('free-search').value = "";
     renderIndices();
     renderSettings();
 }
 
-function isMonsterCompleted(index) {
-    const count = state.stats[index] || 0;
-    const target = state.targets[index] || 0;
-    return target > 0 && count >= target;
+function getSoftDeletedCount() {
+    return state.monsters.filter(m => !!m.hidden).length;
 }
 
-function syncHideCompletedButton() {
-    const btn = document.getElementById('hide-completed-toggle-btn');
-    if (!btn) return;
-    const active = !!state.hideCompletedInSettings;
-    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-    btn.textContent = active ? '🙈 達成済み非表示: ON' : '👁️ 達成済み非表示: OFF';
-    btn.style.background = active ? '#16a085' : '#555';
-    btn.classList.toggle('is-active-filter', active);
+function syncSoftDeletedControls() {
+    const count = getSoftDeletedCount();
+    const viewBtn = document.getElementById('view-soft-deleted-btn');
+    const restoreAllBtn = document.getElementById('restore-all-soft-deleted-btn');
+    if (viewBtn) {
+        viewBtn.textContent = `♻️ 仮削除一覧 (${count})`;
+        viewBtn.setAttribute('aria-pressed', state.showSoftDeletedOnly ? 'true' : 'false');
+        viewBtn.style.background = state.showSoftDeletedOnly ? '#9b59b6' : '#555';
+        viewBtn.classList.toggle('is-active-filter', state.showSoftDeletedOnly);
+    }
+    if (restoreAllBtn) {
+        restoreAllBtn.style.display = count > 0 ? 'inline-block' : 'none';
+    }
 }
 
-function toggleHideCompletedInSettings() {
-    state.hideCompletedInSettings = !state.hideCompletedInSettings;
-    syncHideCompletedButton();
+function toggleSoftDeletedView() {
+    state.showSoftDeletedOnly = !state.showSoftDeletedOnly;
+    syncSoftDeletedControls();
     renderSettings();
+}
+
+function restoreSoftDeletedItem(index) {
+    if (!state.monsters[index]) return;
+    state.monsters[index].hidden = false;
+    if (getSoftDeletedCount() === 0) state.showSoftDeletedOnly = false;
+    save();
+    renderSettings();
+    refresh();
+}
+
+function restoreAllSoftDeleted() {
+    const targets = state.monsters.filter(m => !!m.hidden);
+    if (targets.length === 0) return;
+    if (confirm(`仮削除中の ${targets.length} 体をすべて元に戻しますか？`)) {
+        state.monsters.forEach(m => { m.hidden = false; });
+        state.showSoftDeletedOnly = false;
+        save();
+        renderSettings();
+        refresh();
+    }
 }
 
 function toggleRowExpand(index) {
@@ -1099,9 +1150,13 @@ function getFiltered() {
     const free = document.getElementById('free-search').value.toLowerCase();
     const kanaRegex = state.searchKana ? kanaGroups.find(g => g.label === state.searchKana).res : null;
     return state.monsters.map((m, i) => ({...m, oid: i})).filter(m => {
+        if (state.showSoftDeletedOnly) {
+            if (!m.hidden) return false;
+        } else {
+            if (m.hidden) return false;
+        }
         if (kanaRegex && !kanaRegex.test(m.name)) return false;
         if (free && !m.name.toLowerCase().includes(free)) return false;
-        if (state.hideCompletedInSettings && isMonsterCompleted(m.oid)) return false;
         return true;
     });
 }
@@ -1171,20 +1226,30 @@ let draggedIndex = null;
 let activeRow = null;
 
 function renderSettings() {
-    syncHideCompletedButton();
+    syncSoftDeletedControls();
     const container = document.getElementById('edit-list-container');
     if (!container) return;
     container.innerHTML = "";
 
-    const isFiltered = !!(state.searchKana || document.getElementById('free-search').value.trim() || state.hideCompletedInSettings);
+    const isFiltered = !!(state.searchKana || document.getElementById('free-search').value.trim() || state.showSoftDeletedOnly);
+    const filtered = getFiltered();
 
-    getFiltered().forEach((m) => {
+    if (filtered.length === 0) {
+        const empty = document.createElement('div');
+        empty.style.cssText = 'padding:16px; text-align:center; color:#888; font-size:0.8rem;';
+        empty.textContent = state.showSoftDeletedOnly ? '仮削除中のモンスターはありません。' : '該当するモンスターがありません。';
+        container.appendChild(empty);
+        return;
+    }
+
+    filtered.forEach((m) => {
         const targetVal = state.targets[m.oid] !== undefined ? state.targets[m.oid] : 0;
         const currentKillVal = state.stats[m.oid] !== undefined ? state.stats[m.oid] : 0;
         const isExpanded = !!state.expandedRows[m.oid];
+        const isSoftDeleted = !!m.hidden;
 
         const div = document.createElement('div');
-        div.className = 'edit-row' + (m.enabled ? '' : ' disabled') + (isExpanded ? ' is-expanded' : '');
+        div.className = 'edit-row' + (m.enabled ? '' : ' disabled') + (isExpanded ? ' is-expanded' : '') + (isSoftDeleted ? ' is-soft-deleted' : '');
         div.dataset.index = m.oid;
         if (!isFiltered) div.draggable = true;
 
@@ -1197,8 +1262,9 @@ function renderSettings() {
                 </div>
                 <input type="checkbox" class="enable-chk" ${m.enabled?'checked':''}>
                 <input type="text" class="input-text" placeholder="モンスター名を入力">
+                ${isSoftDeleted ? '<button type="button" class="restore-row-btn" title="仮削除を解除">↩️ 復元</button>' : ''}
                 <button type="button" class="expand-row-btn ${isExpanded ? 'is-expanded' : ''}" title="行を拡大/縮小">${isExpanded ? '🔽 縮小' : '🔍 拡大'}</button>
-                <button type="button" class="delete-btn" title="削除">❌</button>
+                <button type="button" class="delete-btn" title="完全削除">❌</button>
             </div>
 
             <div class="row-controls-line" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding-left:45px;">
@@ -1222,6 +1288,11 @@ function renderSettings() {
             save();
             refresh();
         });
+
+        const restoreBtn = div.querySelector('.restore-row-btn');
+        if (restoreBtn) {
+            restoreBtn.addEventListener('click', () => restoreSoftDeletedItem(m.oid));
+        }
 
         div.querySelector('.expand-row-btn').addEventListener('click', () => toggleRowExpand(m.oid));
         div.querySelector('.delete-btn').addEventListener('click', () => deleteItem(m.oid, state.monsters[m.oid].name));
@@ -1408,17 +1479,19 @@ function disableCompletedFiltered() {
     const completedTargets = getFiltered().filter(m => {
         const count = state.stats[m.oid] || 0;
         const target = state.targets[m.oid] || 0;
-        return target > 0 && count >= target && m.enabled;
+        return target > 0 && count >= target && !m.hidden;
     });
 
     if (completedTargets.length === 0) {
-        alert("現在表示中で、目標討伐数に達している有効モンスターはありません。");
+        alert("現在表示中で、目標討伐数に達しているモンスターはありません。");
         return;
     }
 
-    if (confirm(`目標討伐数に達している ${completedTargets.length} 体をルーレット対象から外し（無効化）ますか？`)) {
+    if (confirm(`目標討伐数に達している ${completedTargets.length} 体を仮削除しますか？\n（「仮削除一覧」からいつでも復元できます）`)) {
         completedTargets.forEach(m => {
-            state.monsters[m.oid].enabled = false;
+            state.monsters[m.oid].hidden = true;
+            if (state.curIdx === m.oid) state.curIdx = null;
+            if (state.lastIdx === m.oid) state.lastIdx = null;
         });
         save();
         renderSettings();
@@ -1438,10 +1511,12 @@ function shiftIndexedMapsForInsertAtZero(obj) {
 }
 
 function addNewItem() {
+    state.showSoftDeletedOnly = false;
     state.monsters.unshift({
         name: "",
         elems: ["なし"],
-        enabled: true
+        enabled: true,
+        hidden: false
     });
     state.stats = shiftIndexedMapsForInsertAtZero(state.stats);
     state.targets = shiftIndexedMapsForInsertAtZero(state.targets);
@@ -1484,8 +1559,9 @@ function rebuildIndexedMapsAfterRemoval(removedSet) {
 }
 
 function deleteItem(index, name) {
-    if (confirm(`「${name}」をリストから削除しますか？\n(この操作は取り消せません)`)) {
+    if (confirm(`「${name || '名称未設定'}」をリストから完全削除しますか？\n(この操作は取り消せません)`)) {
         rebuildIndexedMapsAfterRemoval(new Set([index]));
+        if (getSoftDeletedCount() === 0) state.showSoftDeletedOnly = false;
         save();
         renderSettings();
         refresh();
@@ -1496,14 +1572,17 @@ function bulkDeleteFiltered() {
     const targets = getFiltered();
     if (targets.length === 0) return;
 
-    const isFiltered = !!(state.searchKana || document.getElementById('free-search').value.trim() || state.hideCompletedInSettings);
-    const msg = isFiltered
-        ? `現在表示中の ${targets.length} 体のモンスターを一括削除しますか？\n(この操作は取り消せません)`
-        : `登録されている全 ${targets.length} 体のモンスターを一括削除しますか？\n(この操作は取り消せません)`;
+    const isFiltered = !!(state.searchKana || document.getElementById('free-search').value.trim() || state.showSoftDeletedOnly);
+    const msg = state.showSoftDeletedOnly
+        ? `仮削除中の ${targets.length} 体を完全削除しますか？\n(この操作は取り消せません)`
+        : (isFiltered
+            ? `現在表示中の ${targets.length} 体のモンスターを完全削除しますか？\n(この操作は取り消せません)`
+            : `登録されている全 ${targets.length} 体のモンスターを完全削除しますか？\n(この操作は取り消せません)`);
 
     if (confirm(msg)) {
         const removedSet = new Set(targets.map(m => m.oid));
         rebuildIndexedMapsAfterRemoval(removedSet);
+        if (getSoftDeletedCount() === 0) state.showSoftDeletedOnly = false;
         save();
         renderSettings();
         refresh();
@@ -1564,12 +1643,14 @@ function renderResultElements(elems) {
 }
 
 function refresh() {
-    const cur = state.monsters[state.curIdx];
+    const curObj = (state.curIdx !== null && state.monsters[state.curIdx] && !state.monsters[state.curIdx].hidden)
+        ? state.monsters[state.curIdx]
+        : null;
     const killBtn = document.getElementById('kill-action-btn');
 
-    if (cur) {
-        document.getElementById('res-name').innerText = cur.name;
-        renderResultElements(cur.elems);
+    if (curObj) {
+        document.getElementById('res-name').innerText = curObj.name || "名称未設定";
+        renderResultElements(curObj.elems);
 
         const currentCount = state.stats[state.curIdx] || 0;
         const currentTarget = state.targets[state.curIdx] || 0;
@@ -1590,9 +1671,10 @@ function refresh() {
         countElem.innerText = countText;
         countElem.style.visibility = "visible";
 
-        killBtn.innerText = `${cur.name} を討伐完了 (+1)`;
+        killBtn.innerText = `${curObj.name || "名称未設定"} を討伐完了 (+1)`;
         killBtn.disabled = false;
     } else {
+        state.curIdx = null;
         document.getElementById('res-name').innerText = "ターゲット";
         document.getElementById('res-elem').style.visibility = "hidden";
         document.getElementById('res-count').style.visibility = "hidden";
@@ -1601,15 +1683,25 @@ function refresh() {
         killBtn.disabled = true;
     }
 
+    const activeMonsters = state.monsters.filter(m => !m.hidden);
+    const softDeletedCount = state.monsters.length - activeMonsters.length;
     const total = Object.values(state.stats).reduce((a, b) => a + b, 0);
     document.getElementById('total-count').innerText = total;
-    document.getElementById('active-count').innerText = state.monsters.filter(m => m.enabled).length;
-    document.getElementById('total-monsters').innerText = state.monsters.length;
+    document.getElementById('active-count').innerText = activeMonsters.filter(m => m.enabled).length;
+    document.getElementById('total-monsters').innerText = activeMonsters.length;
+
+    const softInfoEl = document.getElementById('soft-deleted-info');
+    const softCountEl = document.getElementById('soft-deleted-count');
+    if (softInfoEl && softCountEl) {
+        softCountEl.innerText = softDeletedCount;
+        softInfoEl.style.display = softDeletedCount > 0 ? 'inline' : 'none';
+    }
+    syncSoftDeletedControls();
 
     const list = document.getElementById('history-list');
     list.innerHTML = "";
     state.monsters.forEach((m, i) => {
-        if (!m.enabled) return;
+        if (m.hidden || !m.enabled) return;
 
         const count = state.stats[i] || 0;
         const target = state.targets[i] || 0;
@@ -1626,7 +1718,7 @@ function refresh() {
 
             li.innerHTML = `
                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <span>${escapeHtml(m.name)} ${isCurrent ? '<small style="color:var(--accent-color); font-weight:bold;">◀ 当選中</small>' : ''}</span>
+                    <span>${escapeHtml(m.name || "名称未設定")} ${isCurrent ? '<small style="color:var(--accent-color); font-weight:bold;">◀ 当選中</small>' : ''}</span>
                     <span><b>${count}</b>${targetText}</span>
                 </div>
                 ${target > 0 ? `<div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${percent}%;"></div></div>` : ''}
@@ -1637,7 +1729,7 @@ function refresh() {
 }
 
 function draw() {
-    const poolAll = state.monsters.map((m, i) => ({...m, idx: i})).filter(m => m.enabled);
+    const poolAll = state.monsters.map((m, i) => ({...m, idx: i})).filter(m => !m.hidden && m.enabled);
     if (poolAll.length === 0) return alert("有効なモンスターを選択してください");
 
     if (state.curIdx !== null) {
@@ -1661,7 +1753,7 @@ function draw() {
 }
 
 function addKillCount() {
-    if (state.curIdx !== null) {
+    if (state.curIdx !== null && state.monsters[state.curIdx] && !state.monsters[state.curIdx].hidden) {
         state.stats[state.curIdx] = (state.stats[state.curIdx] || 0) + 1;
         save();
         refresh();
@@ -1681,7 +1773,7 @@ function resetStatsOnly() {
 function initApp() {
     applyTheme(state.theme);
     renderColorPresets();
-    syncHideCompletedButton();
+    syncSoftDeletedControls();
 
     const accentPicker = document.getElementById('color-accent');
     const bgPicker = document.getElementById('color-bg');
@@ -1711,8 +1803,9 @@ function initApp() {
     document.getElementById('reset-search-btn').addEventListener('click', resetSearch);
     document.getElementById('select-all-on-btn').addEventListener('click', () => selectAll(true));
     document.getElementById('select-all-off-btn').addEventListener('click', () => selectAll(false));
-    document.getElementById('hide-completed-toggle-btn').addEventListener('click', toggleHideCompletedInSettings);
     document.getElementById('disable-completed-btn').addEventListener('click', disableCompletedFiltered);
+    document.getElementById('view-soft-deleted-btn').addEventListener('click', toggleSoftDeletedView);
+    document.getElementById('restore-all-soft-deleted-btn').addEventListener('click', restoreAllSoftDeleted);
     document.getElementById('bulk-delete-btn').addEventListener('click', bulkDeleteFiltered);
     document.getElementById('bulk-target-input').addEventListener('input', function() { formatBulkTargetInput(this); });
     document.getElementById('bulk-target-apply-btn').addEventListener('click', setBulkTarget);
