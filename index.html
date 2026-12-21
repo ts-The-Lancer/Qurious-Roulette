@@ -239,6 +239,10 @@
             color: white;
             white-space: nowrap;
         }
+        .bulk-btn.is-active-filter {
+            outline: 2px solid #fff;
+            box-shadow: 0 0 0 1px var(--accent-color);
+        }
 
         .item-scroll {
             max-height: 420px;
@@ -530,6 +534,7 @@
             <div style="width:100%; font-size:0.65rem; color:#888; margin-bottom:2px;">一括操作 (表示中のモンスター対象):</div>
             <button type="button" id="select-all-on-btn" class="bulk-btn" style="background:#2ecc71;">全て有効</button>
             <button type="button" id="select-all-off-btn" class="bulk-btn" style="background:#e74c3c;">全て無効</button>
+            <button type="button" id="hide-completed-toggle-btn" class="bulk-btn" style="background:#555;" aria-pressed="false">👁️ 達成済み非表示: OFF</button>
             <button type="button" id="disable-completed-btn" class="bulk-btn" style="background:#8e44ad;">✅ 達成済み一括OFF</button>
             <button type="button" id="bulk-delete-btn" class="bulk-btn" style="background:#c0392b;">🗑️ 表示中一括削除</button>
 
@@ -648,7 +653,8 @@ let state = {
     presets: normalizeThreeSlots(safeGetStorage('MHR_V17_PRESETS', null)),
     curIdx: null,
     lastIdx: null,
-    searchKana: null
+    searchKana: null,
+    hideCompletedInSettings: false
 };
 
 function applyTheme(themeObj) {
@@ -984,12 +990,35 @@ function resetSearch() {
     renderSettings();
 }
 
+function isMonsterCompleted(index) {
+    const count = state.stats[index] || 0;
+    const target = state.targets[index] || 0;
+    return target > 0 && count >= target;
+}
+
+function syncHideCompletedButton() {
+    const btn = document.getElementById('hide-completed-toggle-btn');
+    if (!btn) return;
+    const active = !!state.hideCompletedInSettings;
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    btn.textContent = active ? '🙈 達成済み非表示: ON' : '👁️ 達成済み非表示: OFF';
+    btn.style.background = active ? '#16a085' : '#555';
+    btn.classList.toggle('is-active-filter', active);
+}
+
+function toggleHideCompletedInSettings() {
+    state.hideCompletedInSettings = !state.hideCompletedInSettings;
+    syncHideCompletedButton();
+    renderSettings();
+}
+
 function getFiltered() {
     const free = document.getElementById('free-search').value.toLowerCase();
     const kanaRegex = state.searchKana ? kanaGroups.find(g => g.label === state.searchKana).res : null;
     return state.monsters.map((m, i) => ({...m, oid: i})).filter(m => {
         if (kanaRegex && !kanaRegex.test(m.name)) return false;
         if (free && !m.name.toLowerCase().includes(free)) return false;
+        if (state.hideCompletedInSettings && isMonsterCompleted(m.oid)) return false;
         return true;
     });
 }
@@ -1058,11 +1087,12 @@ let draggedIndex = null;
 let activeRow = null;
 
 function renderSettings() {
+    syncHideCompletedButton();
     const container = document.getElementById('edit-list-container');
     if (!container) return;
     container.innerHTML = "";
 
-    const isFiltered = !!(state.searchKana || document.getElementById('free-search').value.trim());
+    const isFiltered = !!(state.searchKana || document.getElementById('free-search').value.trim() || state.hideCompletedInSettings);
 
     getFiltered().forEach((m) => {
         const targetVal = state.targets[m.oid] !== undefined ? state.targets[m.oid] : 0;
@@ -1373,7 +1403,7 @@ function bulkDeleteFiltered() {
     const targets = getFiltered();
     if (targets.length === 0) return;
 
-    const isFiltered = !!(state.searchKana || document.getElementById('free-search').value.trim());
+    const isFiltered = !!(state.searchKana || document.getElementById('free-search').value.trim() || state.hideCompletedInSettings);
     const msg = isFiltered
         ? `現在表示中の ${targets.length} 体のモンスターを一括削除しますか？\n(この操作は取り消せません)`
         : `登録されている全 ${targets.length} 体のモンスターを一括削除しますか？\n(この操作は取り消せません)`;
@@ -1558,6 +1588,7 @@ function resetStatsOnly() {
 function initApp() {
     applyTheme(state.theme);
     renderColorPresets();
+    syncHideCompletedButton();
 
     const accentPicker = document.getElementById('color-accent');
     const bgPicker = document.getElementById('color-bg');
@@ -1587,6 +1618,7 @@ function initApp() {
     document.getElementById('reset-search-btn').addEventListener('click', resetSearch);
     document.getElementById('select-all-on-btn').addEventListener('click', () => selectAll(true));
     document.getElementById('select-all-off-btn').addEventListener('click', () => selectAll(false));
+    document.getElementById('hide-completed-toggle-btn').addEventListener('click', toggleHideCompletedInSettings);
     document.getElementById('disable-completed-btn').addEventListener('click', disableCompletedFiltered);
     document.getElementById('bulk-delete-btn').addEventListener('click', bulkDeleteFiltered);
     document.getElementById('bulk-target-input').addEventListener('input', function() { formatBulkTargetInput(this); });
