@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>モンハン何行く？ルーレット Ver. 2.0.0</title>
+    <title>モンハン何行く？ルーレット Ver. 2.0.1</title>
     <style>
         :root { --accent-color: #ff4757; --bg-dark: #1a1a1a; --panel-bg: #2d2d2d; }
 
@@ -245,7 +245,7 @@
         }
 
         .item-scroll {
-            max-height: 420px;
+            max-height: 460px;
             overflow-y: auto;
             background: #1a1a1a;
             padding: 8px;
@@ -257,7 +257,7 @@
         /* 編集用行アイテム */
         .edit-row {
             padding: 8px;
-            transition: background-color 0.2s;
+            transition: background-color 0.2s, padding 0.2s, border-color 0.2s;
             background: #222;
             border-radius: 6px;
             margin-bottom: 6px;
@@ -275,6 +275,81 @@
         }
         .edit-row.disabled {
             opacity: 0.5;
+        }
+
+        /* 行の拡大表示 */
+        .edit-row.is-expanded {
+            padding: 14px;
+            background: #282828;
+            border-color: var(--accent-color);
+            gap: 10px;
+        }
+        .edit-row.is-expanded .input-text {
+            font-size: 1.05rem;
+            padding: 6px 8px;
+            background: #1b1b1b;
+            border: 1px solid #555;
+            border-radius: 5px;
+        }
+        .edit-row.is-expanded .enable-chk {
+            width: 22px;
+            height: 22px;
+            flex-shrink: 0;
+        }
+        .edit-row.is-expanded .row-controls-line {
+            padding-left: 0 !important;
+            gap: 10px !important;
+        }
+        .edit-row.is-expanded .count-controls {
+            font-size: 0.9rem !important;
+            gap: 6px !important;
+            width: 100%;
+            flex-wrap: wrap;
+        }
+        .edit-row.is-expanded .number-input {
+            width: 58px;
+            height: 36px;
+            font-size: 1rem;
+            padding: 4px 6px;
+        }
+        .edit-row.is-expanded .plus-one-btn {
+            height: 36px;
+            padding: 0 14px;
+            font-size: 0.9rem;
+            border-radius: 6px;
+        }
+        .edit-row.is-expanded .elem-group {
+            flex-wrap: wrap;
+            gap: 5px !important;
+            width: 100%;
+        }
+        .edit-row.is-expanded .elem-btn {
+            flex: 1 0 18%;
+            min-height: 34px;
+            font-size: 0.8rem;
+            padding: 6px 4px;
+            border-radius: 5px;
+        }
+
+        .expand-row-btn {
+            background: #333;
+            border: 1px solid #555;
+            color: #e0e0e0;
+            font-size: 0.7rem;
+            padding: 3px 7px;
+            border-radius: 4px;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .expand-row-btn:hover {
+            background: #444;
+        }
+        .expand-row-btn.is-expanded {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+            color: #fff;
+            font-weight: bold;
         }
 
         .drag-handle {
@@ -371,7 +446,7 @@
             font-size: 0.85rem;
             padding: 0 3px;
             transition: 0.2s;
-            margin-left: auto;
+            flex-shrink: 0;
         }
 
         .plus-one-btn {
@@ -383,7 +458,7 @@
             padding: 2px 5px;
             border-radius: 3px;
             cursor: pointer;
-            margin-right: 4px;
+            margin-right: 2px;
         }
         .plus-one-btn:active { transform: scale(0.95); }
 
@@ -474,7 +549,7 @@
 <div class="container">
     <div class="header-area">
         <div style="width:36px"></div>
-        <h1>モンハン何行く？ルーレット Ver. 2.0.0</h1>
+        <h1>モンハン何行く？ルーレット Ver. 2.0.1</h1>
         <button type="button" id="settings-toggle-btn" class="settings-toggle-btn" title="設定">⚙️</button>
     </div>
 
@@ -648,13 +723,14 @@ let state = {
     monsters: safeGetStorage('MHR_V15_DATA', defaultData),
     stats: safeGetStorage('MHR_V15_STATS', {}),
     targets: safeGetStorage('MHR_V18_TARGETS', {}),
-    theme: Object.assign({}, defaultTheme, safeGetStorage('MHR_V200_THEME', {})),
-    colorPresets: normalizeThreeSlots(safeGetStorage('MHR_V200_COLOR_PRESETS', null)),
+    theme: Object.assign({}, defaultTheme, safeGetStorage('MHR_V201_THEME', safeGetStorage('MHR_V200_THEME', {}))),
+    colorPresets: normalizeThreeSlots(safeGetStorage('MHR_V201_COLOR_PRESETS', safeGetStorage('MHR_V200_COLOR_PRESETS', null))),
     presets: normalizeThreeSlots(safeGetStorage('MHR_V17_PRESETS', null)),
     curIdx: null,
     lastIdx: null,
     searchKana: null,
-    hideCompletedInSettings: false
+    hideCompletedInSettings: false,
+    expandedRows: {}
 };
 
 function applyTheme(themeObj) {
@@ -794,8 +870,8 @@ function save() {
     safeSetStorage('MHR_V15_DATA', state.monsters);
     safeSetStorage('MHR_V15_STATS', state.stats);
     safeSetStorage('MHR_V18_TARGETS', state.targets);
-    safeSetStorage('MHR_V200_THEME', state.theme);
-    safeSetStorage('MHR_V200_COLOR_PRESETS', state.colorPresets);
+    safeSetStorage('MHR_V201_THEME', state.theme);
+    safeSetStorage('MHR_V201_COLOR_PRESETS', state.colorPresets);
     safeSetStorage('MHR_V17_PRESETS', state.presets);
 }
 
@@ -807,7 +883,7 @@ function exportData() {
         theme: state.theme,
         colorPresets: state.colorPresets,
         presets: state.presets,
-        version: "2.0.0"
+        version: "2.0.1"
     };
     const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backupObj, null, 2));
     const a = document.createElement('a');
@@ -837,6 +913,7 @@ function importData(event) {
                 state.presets = normalizeThreeSlots(data.presets);
                 state.curIdx = null;
                 state.lastIdx = null;
+                state.expandedRows = {};
 
                 save();
                 renderSettings();
@@ -949,6 +1026,7 @@ function loadPreset(slotIdx) {
         state.monsters = JSON.parse(JSON.stringify(p.data));
         state.curIdx = null;
         state.lastIdx = null;
+        state.expandedRows = {};
 
         save();
         renderSettings();
@@ -1012,6 +1090,11 @@ function toggleHideCompletedInSettings() {
     renderSettings();
 }
 
+function toggleRowExpand(index) {
+    state.expandedRows[index] = !state.expandedRows[index];
+    renderSettings();
+}
+
 function getFiltered() {
     const free = document.getElementById('free-search').value.toLowerCase();
     const kanaRegex = state.searchKana ? kanaGroups.find(g => g.label === state.searchKana).res : null;
@@ -1045,6 +1128,7 @@ function swapMonsterData(idx1, idx2) {
     };
     swapData(state.stats);
     swapData(state.targets);
+    swapData(state.expandedRows);
 
     if (state.curIdx === idx1) state.curIdx = idx2;
     else if (state.curIdx === idx2) state.curIdx = idx1;
@@ -1097,8 +1181,10 @@ function renderSettings() {
     getFiltered().forEach((m) => {
         const targetVal = state.targets[m.oid] !== undefined ? state.targets[m.oid] : 0;
         const currentKillVal = state.stats[m.oid] !== undefined ? state.stats[m.oid] : 0;
+        const isExpanded = !!state.expandedRows[m.oid];
+
         const div = document.createElement('div');
-        div.className = 'edit-row' + (m.enabled ? '' : ' disabled');
+        div.className = 'edit-row' + (m.enabled ? '' : ' disabled') + (isExpanded ? ' is-expanded' : '');
         div.dataset.index = m.oid;
         if (!isFiltered) div.draggable = true;
 
@@ -1111,11 +1197,12 @@ function renderSettings() {
                 </div>
                 <input type="checkbox" class="enable-chk" ${m.enabled?'checked':''}>
                 <input type="text" class="input-text" placeholder="モンスター名を入力">
+                <button type="button" class="expand-row-btn ${isExpanded ? 'is-expanded' : ''}" title="行を拡大/縮小">${isExpanded ? '🔽 縮小' : '🔍 拡大'}</button>
                 <button type="button" class="delete-btn" title="削除">❌</button>
             </div>
 
-            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding-left:45px;">
-                <div style="display:flex; align-items:center; gap:2px; font-size:0.7rem; color:#aaa; flex-shrink:0;">
+            <div class="row-controls-line" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding-left:45px;">
+                <div class="count-controls" style="display:flex; align-items:center; gap:2px; font-size:0.7rem; color:#aaa; flex-shrink:0;">
                     討伐:<input type="text" inputmode="numeric" pattern="[0-9]*" class="number-input kill-num-input" value="${currentKillVal}">
                     <button type="button" class="plus-one-btn">+1</button>
                     目標:<input type="text" inputmode="numeric" pattern="[0-9]*" class="number-input target-num-input" value="${targetVal}">体
@@ -1136,6 +1223,7 @@ function renderSettings() {
             refresh();
         });
 
+        div.querySelector('.expand-row-btn').addEventListener('click', () => toggleRowExpand(m.oid));
         div.querySelector('.delete-btn').addEventListener('click', () => deleteItem(m.oid, state.monsters[m.oid].name));
 
         const killInput = div.querySelector('.kill-num-input');
@@ -1357,6 +1445,8 @@ function addNewItem() {
     });
     state.stats = shiftIndexedMapsForInsertAtZero(state.stats);
     state.targets = shiftIndexedMapsForInsertAtZero(state.targets);
+    state.expandedRows = shiftIndexedMapsForInsertAtZero(state.expandedRows);
+    state.expandedRows[0] = true;
     if (state.curIdx !== null) state.curIdx += 1;
     if (state.lastIdx !== null) state.lastIdx += 1;
 
@@ -1374,17 +1464,20 @@ function addNewItem() {
 function rebuildIndexedMapsAfterRemoval(removedSet) {
     const newStats = {};
     const newTargets = {};
+    const newExpanded = {};
     let newIdx = 0;
 
     for (let oldIdx = 0; oldIdx < state.monsters.length; oldIdx++) {
         if (removedSet.has(oldIdx)) continue;
         if (state.stats[oldIdx] !== undefined) newStats[newIdx] = state.stats[oldIdx];
         if (state.targets[oldIdx] !== undefined) newTargets[newIdx] = state.targets[oldIdx];
+        if (state.expandedRows[oldIdx]) newExpanded[newIdx] = true;
         newIdx++;
     }
 
     state.stats = newStats;
     state.targets = newTargets;
+    state.expandedRows = newExpanded;
     state.monsters = state.monsters.filter((_, i) => !removedSet.has(i));
     state.curIdx = null;
     state.lastIdx = null;
