@@ -559,6 +559,24 @@
             width: 0%;
             transition: width 0.3s;
         }
+
+        .remaining-summary {
+            margin-top: 8px;
+            padding: 7px 10px;
+            border-radius: 6px;
+            background: #1e1e1e;
+            border: 1px solid #3c3c3c;
+            font-size: 0.8rem;
+            color: #e0e0e0;
+            text-align: left;
+        }
+        .remaining-summary strong {
+            color: var(--accent-color);
+            font-size: 0.95rem;
+        }
+        .remaining-summary.is-complete strong {
+            color: #2ecc71;
+        }
     </style>
 </head>
 <body>
@@ -671,10 +689,11 @@
         <div class="right-panel">
             <div style="background:#252525; padding:12px; border-radius:10px; border:1px solid #444; height:100%;">
                 <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--accent-color); padding-bottom:5px; font-size:0.85rem;">
-                    <b>討伐記録 & 目標進捗</b>
+                    <b>目標進捗</b>
                     <button type="button" id="reset-stats-btn" style="font-size:0.65rem; background:#444; color:#ccc; border:none; padding:2px 5px; cursor:pointer;">リセット</button>
                 </div>
-                <ul id="history-list" style="overflow-y:auto; list-style:none; padding:0; margin:8px 0 0 0; max-height:350px; text-align:left;"></ul>
+                <div id="remaining-target-summary" class="remaining-summary">全目標達成まであと <strong>0</strong> 体</div>
+                <ul id="history-list" style="overflow-y:auto; list-style:none; padding:0; margin:8px 0 0 0; max-height:330px; text-align:left;"></ul>
             </div>
         </div>
     </div>
@@ -1698,6 +1717,9 @@ function refresh() {
     }
     syncSoftDeletedControls();
 
+    let totalRemainingTargets = 0;
+    let hasAnyTarget = false;
+
     const list = document.getElementById('history-list');
     list.innerHTML = "";
     state.monsters.forEach((m, i) => {
@@ -1706,6 +1728,13 @@ function refresh() {
         const count = state.stats[i] || 0;
         const target = state.targets[i] || 0;
         const isCurrent = (i === state.curIdx);
+
+        if (target > 0) {
+            hasAnyTarget = true;
+            if (count < target) {
+                totalRemainingTargets += (target - count);
+            }
+        }
 
         if (target > 0 && count >= target) return;
 
@@ -1726,6 +1755,20 @@ function refresh() {
             list.appendChild(li);
         }
     });
+
+    const summaryEl = document.getElementById('remaining-target-summary');
+    if (summaryEl) {
+        if (!hasAnyTarget) {
+            summaryEl.className = 'remaining-summary';
+            summaryEl.innerHTML = `目標未設定（全目標達成まであと <strong>0</strong> 体）`;
+        } else if (totalRemainingTargets === 0) {
+            summaryEl.className = 'remaining-summary is-complete';
+            summaryEl.innerHTML = `🎉 すべての目標を達成しました！`;
+        } else {
+            summaryEl.className = 'remaining-summary';
+            summaryEl.innerHTML = `すべての目標達成まであと <strong>${totalRemainingTargets}</strong> 体`;
+        }
+    }
 }
 
 function draw() {
